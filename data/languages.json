@@ -1,0 +1,49 @@
+[
+  {
+    "name": "Italian",
+    "level": "B1–B2",
+    "progress": 58,
+    "focus": [
+      "学术表达",
+      "课堂发言",
+      "影子跟读",
+      "复述"
+    ],
+    "sections": [
+      "Listening",
+      "Speaking",
+      "Vocabulary",
+      "My Mistakes"
+    ]
+  },
+  {
+    "name": "French",
+    "level": "Starter",
+    "progress": 12,
+    "focus": [
+      "基础语音",
+      "A1词汇",
+      "阅读准备"
+    ],
+    "sections": [
+      "Pronunciation",
+      "Grammar",
+      "Resources"
+    ]
+  },
+  {
+    "name": "English",
+    "level": "B2",
+    "progress": 65,
+    "focus": [
+      "Academic Writing",
+      "UN Vocabulary",
+      "Reading"
+    ],
+    "sections": [
+      "Writing",
+      "Career",
+      "Research"
+    ]
+  }
+]

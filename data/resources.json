@@ -1,0 +1,79 @@
+[
+  {
+    "name": "Easy Italian",
+    "type": "Video",
+    "language": "Italian",
+    "area": "Language Learning",
+    "description": "适合真实语速听力、口语表达和影子跟读。",
+    "tags": [
+      "Listening",
+      "Speaking",
+      "B1-B2"
+    ],
+    "url": ""
+  },
+  {
+    "name": "JSTOR",
+    "type": "Database",
+    "language": "English",
+    "area": "History",
+    "description": "学术论文与历史研究文献数据库。",
+    "tags": [
+      "Articles",
+      "Academic",
+      "Research"
+    ],
+    "url": ""
+  },
+  {
+    "name": "Europeana",
+    "type": "Database",
+    "language": "English",
+    "area": "Art History",
+    "description": "欧洲文化遗产、图像、手稿和博物馆资源。",
+    "tags": [
+      "Images",
+      "Museum",
+      "Archive"
+    ],
+    "url": ""
+  },
+  {
+    "name": "RaiPlay Sound",
+    "type": "Podcast",
+    "language": "Italian",
+    "area": "Language Learning",
+    "description": "意大利语广播、文化节目和新闻类音频。",
+    "tags": [
+      "Listening",
+      "Culture",
+      "News"
+    ],
+    "url": ""
+  },
+  {
+    "name": "Gallica",
+    "type": "Database",
+    "language": "French",
+    "area": "Digital Library",
+    "description": "法国国家图书馆数字资源平台。",
+    "tags": [
+      "Books",
+      "Manuscripts",
+      "French"
+    ],
+    "url": ""
+  },
+  {
+    "name": "Academic Writing Notes",
+    "type": "Website",
+    "language": "English",
+    "area": "Language Learning",
+    "description": "用于整理英语论文写作、引言、论证和引用表达。",
+    "tags": [
+      "Writing",
+      "Academic English"
+    ],
+    "url": ""
+  }
+]

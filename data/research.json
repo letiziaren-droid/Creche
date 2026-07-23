@@ -1,0 +1,62 @@
+[
+  {
+    "title": "Global History",
+    "type": "Research Area",
+    "description": "跨国网络、全球会议、公共领域、国际组织与规范传播。",
+    "tags": [
+      "Conference",
+      "Counterpublic",
+      "Transnational"
+    ]
+  },
+  {
+    "title": "Gender & Sexuality",
+    "type": "Research Area",
+    "description": "女性史、性别理论、身体、家庭、劳动与性史。",
+    "tags": [
+      "Joan Scott",
+      "Foucault",
+      "Women's History"
+    ]
+  },
+  {
+    "title": "Islamic World",
+    "type": "Research Area",
+    "description": "伊斯兰史、宗教制度、穆斯林与基督徒关系及物质文化。",
+    "tags": [
+      "Islam",
+      "Late Antiquity",
+      "Institutions"
+    ]
+  },
+  {
+    "title": "Art History",
+    "type": "Research Area",
+    "description": "中国陶瓷、伊斯兰艺术、跨文化视觉交流与物质史。",
+    "tags": [
+      "Ceramics",
+      "Blue-and-white",
+      "Visual Culture"
+    ]
+  },
+  {
+    "title": "Religion",
+    "type": "Research Area",
+    "description": "宗教史、宗教实践、权威、文本解释与社会秩序。",
+    "tags": [
+      "Religious History",
+      "Authority",
+      "Practice"
+    ]
+  },
+  {
+    "title": "Myth & Folklore",
+    "type": "Research Area",
+    "description": "神话、民间故事、传说、咒语、仪式与民俗传统。",
+    "tags": [
+      "Myth",
+      "Folklore",
+      "Ritual"
+    ]
+  }
+]
