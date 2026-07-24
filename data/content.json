@@ -1,0 +1,110 @@
+[
+  {
+    "id": "out-1",
+    "kind": "output",
+    "title": "Dall’esclusione al riconoscimento pubblico",
+    "category": "Course Assignment",
+    "field": "Global History",
+    "language": "Italian",
+    "date": "Jul 2026",
+    "summary": "A study of NGO forums and the formation of transnational women’s claims between 1975 and 1995.",
+    "body": "This entry can contain the abstract, research question, structure, bibliography notes and a link to the final PDF.",
+    "tags": [
+      "counterpublic",
+      "NGO forum",
+      "Beijing 1995"
+    ],
+    "url": "",
+    "file": "paper-global-history.pdf"
+  },
+  {
+    "id": "out-2",
+    "kind": "output",
+    "title": "Le donne nell’Europa moderna: appunti",
+    "category": "Reading Note",
+    "field": "Women’s History",
+    "language": "Italian",
+    "date": "Jun 2026",
+    "summary": "Structured reading notes on women, institutions, labour, religion and power in early modern Europe.",
+    "body": "This entry can be expanded with chapter summaries, key terms and oral exam notes.",
+    "tags": [
+      "women",
+      "early modern Europe",
+      "gender history"
+    ],
+    "url": "",
+    "file": ""
+  },
+  {
+    "id": "out-3",
+    "kind": "output",
+    "title": "Islamic Art: Blue and White Porcelain",
+    "category": "Seminar Presentation",
+    "field": "Art History",
+    "language": "Italian",
+    "date": "Jun 2026",
+    "summary": "A presentation on Chinese porcelain, Islamic forms and visual exchange from the Yuan to Ming periods.",
+    "body": "This space can contain slide notes, object records and image references.",
+    "tags": [
+      "porcelain",
+      "Islamic art",
+      "visual exchange"
+    ],
+    "url": "",
+    "file": "porcelain-presentation.pdf"
+  },
+  {
+    "id": "res-1",
+    "kind": "resource",
+    "title": "JSTOR",
+    "category": "Database",
+    "field": "Articles & Journals",
+    "language": "English",
+    "date": "",
+    "summary": "Academic articles, books and primary sources across the humanities and social sciences.",
+    "body": "General research database.",
+    "tags": [
+      "articles",
+      "academic",
+      "research"
+    ],
+    "url": "https://www.jstor.org/",
+    "file": ""
+  },
+  {
+    "id": "res-2",
+    "kind": "resource",
+    "title": "The Metropolitan Museum of Art",
+    "category": "Museum",
+    "field": "Online Collection",
+    "language": "English",
+    "date": "",
+    "summary": "Museum collection database with object records, images and essays.",
+    "body": "Useful for art history research and image sourcing.",
+    "tags": [
+      "museum",
+      "objects",
+      "images"
+    ],
+    "url": "https://www.metmuseum.org/art/collection",
+    "file": ""
+  },
+  {
+    "id": "res-3",
+    "kind": "resource",
+    "title": "Project MUSE",
+    "category": "Database",
+    "field": "E-books & Journals",
+    "language": "English",
+    "date": "",
+    "summary": "Scholarly books and journals in the humanities and social sciences.",
+    "body": "Useful for academic research and literature review.",
+    "tags": [
+      "books",
+      "journals",
+      "humanities"
+    ],
+    "url": "https://muse.jhu.edu/",
+    "file": ""
+  }
+]

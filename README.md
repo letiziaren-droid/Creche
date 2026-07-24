@@ -1,21 +1,23 @@
-# Research Station V2 Prototype
+# Creche Website V3
 
-这是一个用于确认视觉和操作流程的原型。
+This version follows the approved homepage mockup.
 
-Admin 原型密码：
+Files to upload to the GitHub repository root:
+
+- index.html
+- assets/
+- data/
+- README.md
+
+Do not upload the ZIP itself.
+
+Admin password for this prototype:
 
 ```text
 creche
 ```
 
-可以在网页里新增、编辑、删除内容，并立即出现在 Outputs、Archive 和搜索结果中。
+The password is not displayed on the public page.
 
-但数据只保存在当前浏览器的 localStorage：
-
-- 不会跨设备同步
-- 其他访客看不到你后来添加的内容
-- 清理浏览器数据后会消失
-- 密码不是真正安全登录
-- 文件名可以填写，但文件不会真正上传
-
-确认界面后，正式版再接 Supabase，实现真实登录、数据库、跨设备同步和文件上传。
+Important limitation:
+Content edited through Admin is stored only in the current browser using localStorage. It is still a prototype, not a real online database.

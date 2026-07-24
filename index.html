@@ -1,116 +1,203 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Research Station</title>
+  <title>Creche</title>
+  <meta name="description" content="Personal research archive">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="#home">Research Station</a>
-  <nav>
-    <a href="#outputs">Outputs</a>
-    <a href="#archive">Archive</a>
-    <a href="#about">About</a>
-    <button id="open-admin">Admin</button>
-  </nav>
-</header>
+  <header class="site-header">
+    <a class="brand" href="#top">CRECHE</a>
+    <nav class="main-nav" aria-label="Primary navigation">
+      <a href="#outputs">OUTPUTS</a>
+      <a href="#archive">ARCHIVE</a>
+      <a href="#about">ABOUT</a>
+      <button id="open-search" class="icon-button" aria-label="Open search">⌕</button>
+      <button id="open-admin" class="admin-trigger" aria-label="Open admin">ADMIN</button>
+    </nav>
+  </header>
 
-<main>
-  <section id="home" class="hero">
-    <p class="eyebrow">Independent archive for research and learning</p>
-    <div class="hero-grid">
-      <h1>Research,<br>collected and made visible.</h1>
-      <div>
-        <p class="intro">A personal archive for academic work, reading, language learning and digital research.</p>
-        <form id="global-search-form" class="search">
-          <input id="global-search" type="search" placeholder="Search title, summary, tags, language…">
-          <button>Search</button>
-        </form>
+  <main id="top">
+    <section class="hero">
+      <img class="cat-illustration" src="assets/cats-line-art.png" alt="Two cats resting together, drawn in black line art">
+      <form id="hero-search-form" class="hero-search">
+        <input id="hero-search" type="search" placeholder="Search outputs, archive, topics, authors..." autocomplete="off">
+        <button type="submit" aria-label="Search">⌕</button>
+      </form>
+    </section>
+
+    <section id="search-results-section" class="search-results-section hidden">
+      <div class="section-bar">
+        <h2>SEARCH RESULTS</h2>
+        <button id="close-search-results" class="link-button">CLOSE</button>
       </div>
-    </div>
-  </section>
+      <div id="search-results" class="search-results"></div>
+    </section>
 
-  <section id="search-section" class="section hidden">
-    <div class="section-head"><h2>Search results</h2><button id="close-search">Close</button></div>
-    <div id="search-results"></div>
-  </section>
+    <section class="home-columns">
+      <div id="outputs" class="column-section">
+        <div class="section-bar">
+          <h2>LATEST OUTPUTS</h2>
+          <button class="link-button" data-show-all="output">View all →</button>
+        </div>
+        <div id="outputs-list" class="content-list"></div>
+      </div>
 
-  <section id="outputs" class="section">
-    <div class="section-head"><div><span>01</span><h2>Selected Outputs</h2></div></div>
-    <div id="outputs-grid" class="outputs-grid"></div>
-  </section>
+      <div id="archive" class="column-section">
+        <div class="section-bar">
+          <h2>LATEST ARCHIVE</h2>
+          <button class="link-button" data-show-all="resource">View all →</button>
+        </div>
+        <div id="archive-list" class="content-list"></div>
+      </div>
+    </section>
 
-  <section id="archive" class="section">
-    <div class="section-head">
-      <div><span>02</span><h2>Resource Archive</h2></div>
+    <section id="all-content" class="all-content hidden">
+      <div class="section-bar">
+        <h2 id="all-content-title">ALL CONTENT</h2>
+        <button id="close-all-content" class="link-button">CLOSE</button>
+      </div>
       <div class="filters">
-        <input id="archive-search" type="search" placeholder="Search archive">
-        <select id="archive-language">
+        <input id="filter-search" type="search" placeholder="Search">
+        <select id="filter-language">
           <option value="">All languages</option>
-          <option>Italian</option><option>English</option><option>French</option><option>Chinese</option>
+          <option>Italian</option>
+          <option>English</option>
+          <option>French</option>
+          <option>Chinese</option>
+        </select>
+        <select id="filter-field">
+          <option value="">All fields</option>
         </select>
       </div>
-    </div>
-    <div id="archive-list"></div>
-  </section>
+      <div id="all-content-list" class="content-list full-list"></div>
+    </section>
 
-  <section id="about" class="section about">
-    <span>03</span>
-    <div><h2>About</h2><p>This site gathers two forms of work: materials I collect and work I produce. Every entry can be searched by title, summary, field, language and tags.</p></div>
-  </section>
-</main>
+    <section id="about" class="about-section">
+      <p>Personal research archive.</p>
+    </section>
+  </main>
 
-<footer><span>Research Station</span><span id="year"></span></footer>
+  <footer>
+    <span>© 2026 Creche</span>
+  </footer>
 
-<dialog id="detail-dialog">
-  <button class="close" data-close-detail>×</button>
-  <div id="detail-content"></div>
-</dialog>
+  <dialog id="item-dialog" class="item-dialog">
+    <button class="dialog-close" data-close-item>×</button>
+    <div id="item-detail"></div>
+  </dialog>
 
-<dialog id="admin-dialog">
-  <div class="admin-wrap">
-    <div class="admin-head">
-      <div><p class="eyebrow">PRIVATE WORKSPACE · PROTOTYPE</p><h2>Content Manager</h2></div>
-      <button class="close" data-close-admin>×</button>
-    </div>
+  <dialog id="admin-dialog" class="admin-dialog">
+    <div class="admin-shell">
+      <div class="admin-header">
+        <h2>EDIT</h2>
+        <button class="dialog-close" data-close-admin>×</button>
+      </div>
 
-    <div id="login-box" class="login-box">
-      <p>This is only a local prototype. Password: <strong>creche</strong></p>
-      <input id="admin-password" type="password" placeholder="Prototype password">
-      <button id="login-button" class="primary">Enter</button>
-      <p id="login-error" class="error"></p>
-    </div>
+      <div id="admin-login" class="admin-login">
+        <label>
+          Password
+          <input id="admin-password" type="password" autocomplete="current-password">
+        </label>
+        <button id="admin-login-button" class="primary-button">Enter</button>
+        <p id="login-error" class="error"></p>
+      </div>
 
-    <div id="admin-panel" class="admin-panel hidden">
-      <div class="admin-columns">
-        <div>
-          <div class="mini-head"><h3 id="form-title">Add content</h3><button id="clear-form">Clear</button></div>
-          <form id="content-form">
-            <input type="hidden" id="item-id">
-            <label>Content type<select id="item-kind"><option value="output">Output</option><option value="resource">Resource</option></select></label>
-            <label>Title<input id="item-title" required></label>
-            <label>Format<input id="item-format" placeholder="Paper, presentation, book…"></label>
-            <label>Field<input id="item-field" placeholder="Global History…"></label>
-            <label>Language<select id="item-language"><option>Italian</option><option>English</option><option>French</option><option>Chinese</option></select></label>
-            <label class="wide">Summary<textarea id="item-summary" rows="4" required></textarea></label>
-            <label class="wide">Body / notes<textarea id="item-body" rows="7"></textarea></label>
-            <label class="wide">Tags<input id="item-tags" placeholder="Separate with commas"></label>
-            <label class="wide">External link<input id="item-url" type="url" placeholder="https://"></label>
-            <label class="wide">File name<input id="item-file" placeholder="Prototype only"></label>
-            <div class="wide actions"><button class="primary" type="submit">Save</button><button id="delete-item" class="danger hidden" type="button">Delete</button></div>
-          </form>
-        </div>
-        <div>
-          <div class="mini-head"><h3>Existing content</h3><span id="content-count"></span></div>
-          <div id="admin-list"></div>
+      <div id="admin-panel" class="admin-panel hidden">
+        <div class="admin-grid">
+          <div>
+            <div class="admin-subhead">
+              <h3 id="form-heading">Add content</h3>
+              <button id="reset-form" class="link-button">Clear</button>
+            </div>
+
+            <form id="content-form" class="content-form">
+              <input type="hidden" id="item-id">
+
+              <label>
+                Type
+                <select id="item-kind">
+                  <option value="output">Output</option>
+                  <option value="resource">Archive</option>
+                </select>
+              </label>
+
+              <label>
+                Title
+                <input id="item-title" required>
+              </label>
+
+              <label>
+                Category
+                <input id="item-category" placeholder="Course Assignment, Reading Note, Database...">
+              </label>
+
+              <label>
+                Field
+                <input id="item-field" placeholder="Global History, Art History...">
+              </label>
+
+              <label>
+                Language
+                <select id="item-language">
+                  <option>Italian</option>
+                  <option>English</option>
+                  <option>French</option>
+                  <option>Chinese</option>
+                </select>
+              </label>
+
+              <label>
+                Date
+                <input id="item-date" placeholder="Jul 2026">
+              </label>
+
+              <label class="wide">
+                Summary
+                <textarea id="item-summary" rows="4" required></textarea>
+              </label>
+
+              <label class="wide">
+                Body / Notes
+                <textarea id="item-body" rows="7"></textarea>
+              </label>
+
+              <label class="wide">
+                Tags
+                <input id="item-tags" placeholder="Separate tags with commas">
+              </label>
+
+              <label class="wide">
+                Link
+                <input id="item-url" type="url" placeholder="https://">
+              </label>
+
+              <label class="wide">
+                File name
+                <input id="item-file" placeholder="Prototype only">
+              </label>
+
+              <div class="wide form-actions">
+                <button class="primary-button" type="submit">Save</button>
+                <button id="delete-item" class="danger-button hidden" type="button">Delete</button>
+              </div>
+            </form>
+          </div>
+
+          <div>
+            <div class="admin-subhead">
+              <h3>Content</h3>
+              <span id="content-count"></span>
+            </div>
+            <div id="admin-list" class="admin-list"></div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</dialog>
+  </dialog>
 
-<script src="assets/app.js"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>

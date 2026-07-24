@@ -1,22 +1,253 @@
-const KEY="researchStationV2";
-const seed=[
-{id:"o1",kind:"output",title:"Dall’esclusione al riconoscimento pubblico",format:"University Paper",field:"Global History",language:"Italian",summary:"A study of NGO forums and the formation of transnational women’s claims between 1975 and 1995.",body:"This entry can contain the abstract, research question, structure and bibliography notes.",tags:["counterpublic","NGO forum","Beijing 1995"],url:"",file:"paper-global-history.pdf"},
-{id:"o2",kind:"output",title:"Chinese Porcelain and Islamic Art",format:"Presentation",field:"Art History",language:"Italian",summary:"Research presentation on blue-and-white porcelain, Islamic forms and visual exchange from the Yuan to Ming periods.",body:"This space can hold slide notes, object records and image references.",tags:["porcelain","Islamic art","visual exchange"],url:"",file:"porcelain-presentation.pdf"},
-{id:"o3",kind:"output",title:"Italian Academic Speaking Lab",format:"Learning Project",field:"Language",language:"Italian",summary:"A structured archive of shadowing, retelling and academic speaking practice.",body:"Weekly objectives, speaking prompts and self-correction notes.",tags:["B2","speaking","shadowing"],url:"",file:""},
-{id:"r1",kind:"resource",title:"Europeana",format:"Database",field:"Art History",language:"English",summary:"European digital cultural heritage platform with museum objects, manuscripts and images.",body:"Useful for locating visual materials and object metadata.",tags:["museum","images","archive"],url:"https://www.europeana.eu/",file:""},
-{id:"r2",kind:"resource",title:"RaiPlay Sound",format:"Podcast Platform",field:"Language",language:"Italian",summary:"Italian radio, cultural programs and spoken-language material.",body:"Useful for listening and shadowing.",tags:["listening","Italian","culture"],url:"https://www.raiplaysound.it/",file:""},
-{id:"r3",kind:"resource",title:"Gallica",format:"Digital Library",field:"History",language:"French",summary:"Digital collections of the Bibliothèque nationale de France.",body:"Books, manuscripts, newspapers and visual sources.",tags:["books","manuscripts","French"],url:"https://gallica.bnf.fr/",file:""},
-{id:"r4",kind:"resource",title:"JSTOR",format:"Database",field:"History",language:"English",summary:"Academic articles, books and primary sources across the humanities and social sciences.",body:"General research database.",tags:["articles","academic","research"],url:"https://www.jstor.org/",file:""}];
-let items=JSON.parse(localStorage.getItem(KEY)||"null")||seed,editing=null;
-const q=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
-function text(i){return[i.title,i.format,i.field,i.language,i.summary,i.body,i.file,...(i.tags||[])].join(" ").toLowerCase()}
-function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
-function openItem(id){const i=items.find(x=>x.id===id);if(!i)return;q("#detail-content").innerHTML=`<p class="eyebrow">${esc(i.kind)} · ${esc(i.format)}</p><h2>${esc(i.title)}</h2><div class="meta"><span>${esc(i.field)}</span><span>${esc(i.language)}</span>${(i.tags||[]).map(t=>`<span>${esc(t)}</span>`).join("")}</div><p>${esc(i.summary)}</p>${i.body?`<p class="body">${esc(i.body)}</p>`:""}<div class="meta">${i.url?`<a href="${esc(i.url)}" target="_blank">Open link</a>`:""}${i.file?`<span>File: ${esc(i.file)}</span>`:""}</div>`;q("#detail-dialog").showModal()}
-function renderOutputs(){q("#outputs-grid").innerHTML=items.filter(i=>i.kind==="output").slice(0,3).map((i,n)=>`<article class="output-card"><small>0${n+1} / ${esc(i.format)}</small><h3>${esc(i.title)}</h3><p>${esc(i.summary)}</p><div class="meta"><span>${esc(i.field)}</span><span>${esc(i.language)}</span></div><button class="open-btn" onclick="openItem('${i.id}')">View entry</button></article>`).join("")}
-function renderArchive(){const s=q("#archive-search").value.toLowerCase(),l=q("#archive-language").value;q("#archive-list").innerHTML=items.filter(i=>i.kind==="resource"&&text(i).includes(s)&&(!l||i.language===l)).map((i,n)=>`<article class="archive-row"><small>${String(n+1).padStart(2,"0")}</small><div><strong>${esc(i.title)}</strong><br><small>${esc(i.format)}</small></div><small class="field">${esc(i.field)}</small><small class="lang">${esc(i.language)}</small><button onclick="openItem('${i.id}')">Open</button></article>`).join("")||"<p>No matching resources.</p>"}
-function renderAdmin(){q("#content-count").textContent=`${items.length} entries`;q("#admin-list").innerHTML=items.map(i=>`<div class="admin-row"><button onclick="editItem('${i.id}')"><strong>${esc(i.title)}</strong><small>${esc(i.kind)} · ${esc(i.format)} · ${esc(i.language)}</small></button></div>`).join("")}
-function render(){renderOutputs();renderArchive();renderAdmin()}
-function editItem(id){const i=items.find(x=>x.id===id);editing=id;q("#form-title").textContent="Edit content";q("#item-kind").value=i.kind;q("#item-title").value=i.title;q("#item-format").value=i.format;q("#item-field").value=i.field;q("#item-language").value=i.language;q("#item-summary").value=i.summary;q("#item-body").value=i.body||"";q("#item-tags").value=(i.tags||[]).join(", ");q("#item-url").value=i.url||"";q("#item-file").value=i.file||"";q("#delete-item").classList.remove("hidden")}
-function clearForm(){editing=null;q("#content-form").reset();q("#item-kind").value="output";q("#item-language").value="Italian";q("#form-title").textContent="Add content";q("#delete-item").classList.add("hidden")}
-document.addEventListener("DOMContentLoaded",()=>{q("#year").textContent=new Date().getFullYear();render();q("#archive-search").oninput=renderArchive;q("#archive-language").onchange=renderArchive;q("#global-search-form").onsubmit=e=>{e.preventDefault();const s=q("#global-search").value.toLowerCase(),r=items.filter(i=>text(i).includes(s));q("#search-results").innerHTML=r.map(i=>`<article class="result"><small>${esc(i.kind)} · ${esc(i.format)}</small><h3>${esc(i.title)}</h3><p>${esc(i.summary)}</p><button class="open-btn" onclick="openItem('${i.id}')">View entry</button></article>`).join("")||"<p>No results.</p>";q("#search-section").classList.remove("hidden");q("#search-section").scrollIntoView({behavior:"smooth"})};q("#close-search").onclick=()=>q("#search-section").classList.add("hidden");q("#open-admin").onclick=()=>q("#admin-dialog").showModal();document.querySelector("[data-close-admin]").onclick=()=>q("#admin-dialog").close();document.querySelector("[data-close-detail]").onclick=()=>q("#detail-dialog").close();q("#login-button").onclick=()=>{if(q("#admin-password").value==="creche"){q("#login-box").classList.add("hidden");q("#admin-panel").classList.remove("hidden")}else q("#login-error").textContent="Incorrect password."};q("#clear-form").onclick=clearForm;q("#content-form").onsubmit=e=>{e.preventDefault();const i={id:editing||"i"+Date.now(),kind:q("#item-kind").value,title:q("#item-title").value.trim(),format:q("#item-format").value.trim(),field:q("#item-field").value.trim(),language:q("#item-language").value,summary:q("#item-summary").value.trim(),body:q("#item-body").value.trim(),tags:q("#item-tags").value.split(",").map(x=>x.trim()).filter(Boolean),url:q("#item-url").value.trim(),file:q("#item-file").value.trim()};items=editing?items.map(x=>x.id===editing?i:x):[i,...items];save();clearForm()};q("#delete-item").onclick=()=>{if(editing&&confirm("Delete this entry?")){items=items.filter(x=>x.id!==editing);save();clearForm()}}});
-window.openItem=openItem;window.editItem=editItem;
+const STORAGE_KEY = "crecheContentV3";
+let items = [];
+let editingId = null;
+let currentListKind = null;
+
+const q = s => document.querySelector(s);
+const esc = s => String(s ?? "")
+  .replaceAll("&","&amp;").replaceAll("<","&lt;")
+  .replaceAll(">","&gt;").replaceAll('"',"&quot;")
+  .replaceAll("'","&#039;");
+
+async function loadItems(){
+  const local = localStorage.getItem(STORAGE_KEY);
+  if(local){
+    try{ items = JSON.parse(local); return; }catch(e){}
+  }
+  const response = await fetch("data/content.json");
+  items = await response.json();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+function saveItems(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  renderAll();
+}
+
+function searchableText(item){
+  return [
+    item.title,item.category,item.field,item.language,item.date,
+    item.summary,item.body,item.file,...(item.tags || [])
+  ].join(" ").toLowerCase();
+}
+
+function thumbText(item){
+  const words = item.title.split(/\s+/).filter(Boolean);
+  return words.slice(0,2).map(w => w[0]).join("").toUpperCase() || "•";
+}
+
+function renderCompactList(kind, target, limit=3){
+  const filtered = items.filter(i => i.kind === kind).slice(0,limit);
+  q(target).innerHTML = filtered.map(item => `
+    <article class="content-row">
+      <div class="thumb ${item.kind}">${esc(thumbText(item))}</div>
+      <div class="content-main">
+        <h3 class="content-title">${esc(item.title)}</h3>
+        <div class="content-meta">
+          <span>${esc(item.category)}</span>
+          <span>·</span>
+          <span>${esc(item.field)}</span>
+        </div>
+      </div>
+      <div class="content-date">${esc(item.date || item.language.slice(0,2).toUpperCase())}</div>
+      <button onclick="openItem('${item.id}')">Open</button>
+    </article>
+  `).join("") || "<p>No content yet.</p>";
+}
+
+function renderSearchResults(term){
+  const t = term.trim().toLowerCase();
+  const results = items.filter(i => searchableText(i).includes(t));
+  q("#search-results").innerHTML = results.map(item => `
+    <article class="search-card">
+      <h3>${esc(item.title)}</h3>
+      <div class="content-meta">
+        <span>${esc(item.kind)}</span><span>·</span>
+        <span>${esc(item.category)}</span><span>·</span>
+        <span>${esc(item.language)}</span>
+      </div>
+      <p>${esc(item.summary)}</p>
+      <button class="link-button" onclick="openItem('${item.id}')">Open →</button>
+    </article>
+  `).join("") || "<p>No results.</p>";
+}
+
+function renderAllContent(){
+  const term = q("#filter-search").value.trim().toLowerCase();
+  const language = q("#filter-language").value;
+  const field = q("#filter-field").value;
+  const filtered = items.filter(i =>
+    (!currentListKind || i.kind === currentListKind) &&
+    searchableText(i).includes(term) &&
+    (!language || i.language === language) &&
+    (!field || i.field === field)
+  );
+  q("#all-content-list").innerHTML = filtered.map(item => `
+    <article class="content-row">
+      <div class="thumb ${item.kind}">${esc(thumbText(item))}</div>
+      <div class="content-main">
+        <h3 class="content-title">${esc(item.title)}</h3>
+        <div class="content-meta">
+          <span>${esc(item.category)}</span><span>·</span>
+          <span>${esc(item.field)}</span><span>·</span>
+          <span>${esc(item.language)}</span>
+        </div>
+      </div>
+      <div class="content-date">${esc(item.date || "")}</div>
+      <button onclick="openItem('${item.id}')">Open</button>
+    </article>
+  `).join("") || "<p>No matching content.</p>";
+}
+
+function populateFields(){
+  const fields = [...new Set(items.map(i => i.field).filter(Boolean))].sort();
+  q("#filter-field").innerHTML = '<option value="">All fields</option>' +
+    fields.map(f => `<option>${esc(f)}</option>`).join("");
+}
+
+function openItem(id){
+  const item = items.find(i => i.id === id);
+  if(!item) return;
+  q("#item-detail").innerHTML = `
+    <div class="item-detail">
+      <div class="content-meta">
+        <span>${esc(item.kind)}</span><span>·</span>
+        <span>${esc(item.category)}</span><span>·</span>
+        <span>${esc(item.language)}</span>
+      </div>
+      <h2>${esc(item.title)}</h2>
+      <p>${esc(item.summary)}</p>
+      ${item.body ? `<p class="item-body">${esc(item.body)}</p>` : ""}
+      <div class="item-links">
+        ${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noreferrer">Open link</a>` : ""}
+        ${item.file ? `<span>File: ${esc(item.file)}</span>` : ""}
+      </div>
+    </div>`;
+  q("#item-dialog").showModal();
+}
+
+function renderAdmin(){
+  q("#content-count").textContent = `${items.length} entries`;
+  q("#admin-list").innerHTML = items.map(item => `
+    <div class="admin-row">
+      <button onclick="editItem('${item.id}')">
+        <strong>${esc(item.title)}</strong>
+        <small>${esc(item.kind)} · ${esc(item.category)} · ${esc(item.language)}</small>
+      </button>
+    </div>
+  `).join("");
+}
+
+function editItem(id){
+  const item = items.find(i => i.id === id);
+  if(!item) return;
+  editingId = id;
+  q("#form-heading").textContent = "Edit content";
+  q("#item-kind").value = item.kind;
+  q("#item-title").value = item.title || "";
+  q("#item-category").value = item.category || "";
+  q("#item-field").value = item.field || "";
+  q("#item-language").value = item.language || "Italian";
+  q("#item-date").value = item.date || "";
+  q("#item-summary").value = item.summary || "";
+  q("#item-body").value = item.body || "";
+  q("#item-tags").value = (item.tags || []).join(", ");
+  q("#item-url").value = item.url || "";
+  q("#item-file").value = item.file || "";
+  q("#delete-item").classList.remove("hidden");
+}
+
+function resetForm(){
+  editingId = null;
+  q("#content-form").reset();
+  q("#item-kind").value = "output";
+  q("#item-language").value = "Italian";
+  q("#form-heading").textContent = "Add content";
+  q("#delete-item").classList.add("hidden");
+}
+
+function renderAll(){
+  renderCompactList("output","#outputs-list",3);
+  renderCompactList("resource","#archive-list",3);
+  renderAdmin();
+  populateFields();
+  if(!q("#all-content").classList.contains("hidden")) renderAllContent();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadItems();
+  renderAll();
+
+  q("#hero-search-form").addEventListener("submit", e => {
+    e.preventDefault();
+    renderSearchResults(q("#hero-search").value);
+    q("#search-results-section").classList.remove("hidden");
+    q("#search-results-section").scrollIntoView({behavior:"smooth"});
+  });
+
+  q("#open-search").addEventListener("click", () => q("#hero-search").focus());
+  q("#close-search-results").addEventListener("click", () => q("#search-results-section").classList.add("hidden"));
+
+  document.querySelectorAll("[data-show-all]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentListKind = btn.dataset.showAll;
+      q("#all-content-title").textContent = currentListKind === "output" ? "ALL OUTPUTS" : "ALL ARCHIVE";
+      q("#all-content").classList.remove("hidden");
+      renderAllContent();
+      q("#all-content").scrollIntoView({behavior:"smooth"});
+    });
+  });
+
+  q("#close-all-content").addEventListener("click", () => q("#all-content").classList.add("hidden"));
+  q("#filter-search").addEventListener("input", renderAllContent);
+  q("#filter-language").addEventListener("change", renderAllContent);
+  q("#filter-field").addEventListener("change", renderAllContent);
+
+  q("#open-admin").addEventListener("click", () => q("#admin-dialog").showModal());
+  q("[data-close-admin]").addEventListener("click", () => q("#admin-dialog").close());
+  q("[data-close-item]").addEventListener("click", () => q("#item-dialog").close());
+
+  q("#admin-login-button").addEventListener("click", () => {
+    if(q("#admin-password").value === "creche"){
+      q("#admin-login").classList.add("hidden");
+      q("#admin-panel").classList.remove("hidden");
+      q("#login-error").textContent = "";
+    }else{
+      q("#login-error").textContent = "Incorrect password.";
+    }
+  });
+
+  q("#reset-form").addEventListener("click", resetForm);
+
+  q("#content-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const item = {
+      id: editingId || `item-${Date.now()}`,
+      kind: q("#item-kind").value,
+      title: q("#item-title").value.trim(),
+      category: q("#item-category").value.trim(),
+      field: q("#item-field").value.trim(),
+      language: q("#item-language").value,
+      date: q("#item-date").value.trim(),
+      summary: q("#item-summary").value.trim(),
+      body: q("#item-body").value.trim(),
+      tags: q("#item-tags").value.split(",").map(x => x.trim()).filter(Boolean),
+      url: q("#item-url").value.trim(),
+      file: q("#item-file").value.trim()
+    };
+    items = editingId ? items.map(x => x.id === editingId ? item : x) : [item,...items];
+    saveItems();
+    resetForm();
+  });
+
+  q("#delete-item").addEventListener("click", () => {
+    if(editingId && confirm("Delete this entry?")){
+      items = items.filter(x => x.id !== editingId);
+      saveItems();
+      resetForm();
+    }
+  });
+});
+
+window.openItem = openItem;
+window.editItem = editItem;
