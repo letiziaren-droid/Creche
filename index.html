@@ -1,1 +1,116 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research Station</title><link rel="stylesheet" href="assets/styles.css"></head><body data-page="home"><header class="site-header"><a class="brand" href="index.html">Research Station</a><button class="menu-toggle">☰</button><nav class="nav"><a class="active" href="index.html">Home</a><a href="research.html">Research</a><a href="languages.html">Language Lab</a><a href="resources.html">Resources</a><a href="projects.html">Projects</a><a href="notes.html">Notes</a><a href="about.html">About</a></nav></header><main><section class="hero"><p class="eyebrow">PERSONAL KNOWLEDGE BASE · V1.0</p><h1>把研究、语言学习和资源积累连接起来。</h1><p class="hero-copy">每条内容只录入一次，通过领域、语言、类型和标签自动归类。</p><div class="hero-actions"><a class="button primary" href="research.html">进入研究领域</a><a class="button" href="resources.html">浏览资源库</a></div></section><section class="section"><div class="section-heading"><div><p class="eyebrow">DASHBOARD</p><h2>Current Mission</h2></div></div><div class="mission-card"><div><span class="status-dot"></span><strong>当前阶段：</strong>搭建知识架构与基础内容系统</div><p>下一步：补充真实研究领域、语言学习资源和项目成果。</p></div></section><section class="section"><div class="section-heading"><div><p class="eyebrow">AREAS</p><h2>Research Areas</h2></div><a href="research.html">查看全部 →</a></div><div id="research-preview" class="card-grid"></div></section><section class="section two-column"><div><div class="section-heading"><div><p class="eyebrow">LANGUAGES</p><h2>Language Lab</h2></div><a href="languages.html">进入 →</a></div><div id="language-preview" class="stack"></div></div><div><div class="section-heading"><div><p class="eyebrow">LATEST</p><h2>Latest Resources</h2></div><a href="resources.html">资源库 →</a></div><div id="resource-preview" class="stack"></div></div></section></main><footer class="site-footer"><span>Research Station · Built for long-term learning</span><span id="year"></span></footer><script src="assets/app.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Station</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#home">Research Station</a>
+  <nav>
+    <a href="#outputs">Outputs</a>
+    <a href="#archive">Archive</a>
+    <a href="#about">About</a>
+    <button id="open-admin">Admin</button>
+  </nav>
+</header>
+
+<main>
+  <section id="home" class="hero">
+    <p class="eyebrow">Independent archive for research and learning</p>
+    <div class="hero-grid">
+      <h1>Research,<br>collected and made visible.</h1>
+      <div>
+        <p class="intro">A personal archive for academic work, reading, language learning and digital research.</p>
+        <form id="global-search-form" class="search">
+          <input id="global-search" type="search" placeholder="Search title, summary, tags, language…">
+          <button>Search</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="search-section" class="section hidden">
+    <div class="section-head"><h2>Search results</h2><button id="close-search">Close</button></div>
+    <div id="search-results"></div>
+  </section>
+
+  <section id="outputs" class="section">
+    <div class="section-head"><div><span>01</span><h2>Selected Outputs</h2></div></div>
+    <div id="outputs-grid" class="outputs-grid"></div>
+  </section>
+
+  <section id="archive" class="section">
+    <div class="section-head">
+      <div><span>02</span><h2>Resource Archive</h2></div>
+      <div class="filters">
+        <input id="archive-search" type="search" placeholder="Search archive">
+        <select id="archive-language">
+          <option value="">All languages</option>
+          <option>Italian</option><option>English</option><option>French</option><option>Chinese</option>
+        </select>
+      </div>
+    </div>
+    <div id="archive-list"></div>
+  </section>
+
+  <section id="about" class="section about">
+    <span>03</span>
+    <div><h2>About</h2><p>This site gathers two forms of work: materials I collect and work I produce. Every entry can be searched by title, summary, field, language and tags.</p></div>
+  </section>
+</main>
+
+<footer><span>Research Station</span><span id="year"></span></footer>
+
+<dialog id="detail-dialog">
+  <button class="close" data-close-detail>×</button>
+  <div id="detail-content"></div>
+</dialog>
+
+<dialog id="admin-dialog">
+  <div class="admin-wrap">
+    <div class="admin-head">
+      <div><p class="eyebrow">PRIVATE WORKSPACE · PROTOTYPE</p><h2>Content Manager</h2></div>
+      <button class="close" data-close-admin>×</button>
+    </div>
+
+    <div id="login-box" class="login-box">
+      <p>This is only a local prototype. Password: <strong>creche</strong></p>
+      <input id="admin-password" type="password" placeholder="Prototype password">
+      <button id="login-button" class="primary">Enter</button>
+      <p id="login-error" class="error"></p>
+    </div>
+
+    <div id="admin-panel" class="admin-panel hidden">
+      <div class="admin-columns">
+        <div>
+          <div class="mini-head"><h3 id="form-title">Add content</h3><button id="clear-form">Clear</button></div>
+          <form id="content-form">
+            <input type="hidden" id="item-id">
+            <label>Content type<select id="item-kind"><option value="output">Output</option><option value="resource">Resource</option></select></label>
+            <label>Title<input id="item-title" required></label>
+            <label>Format<input id="item-format" placeholder="Paper, presentation, book…"></label>
+            <label>Field<input id="item-field" placeholder="Global History…"></label>
+            <label>Language<select id="item-language"><option>Italian</option><option>English</option><option>French</option><option>Chinese</option></select></label>
+            <label class="wide">Summary<textarea id="item-summary" rows="4" required></textarea></label>
+            <label class="wide">Body / notes<textarea id="item-body" rows="7"></textarea></label>
+            <label class="wide">Tags<input id="item-tags" placeholder="Separate with commas"></label>
+            <label class="wide">External link<input id="item-url" type="url" placeholder="https://"></label>
+            <label class="wide">File name<input id="item-file" placeholder="Prototype only"></label>
+            <div class="wide actions"><button class="primary" type="submit">Save</button><button id="delete-item" class="danger hidden" type="button">Delete</button></div>
+          </form>
+        </div>
+        <div>
+          <div class="mini-head"><h3>Existing content</h3><span id="content-count"></span></div>
+          <div id="admin-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

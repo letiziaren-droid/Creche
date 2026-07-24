@@ -1,28 +1,21 @@
-# Research Station V1
+# Research Station V2 Prototype
 
-无需 WordPress 和插件，可免费部署到 GitHub Pages。
+这是一个用于确认视觉和操作流程的原型。
 
-## 发布
-1. GitHub 新建 Public repository，例如 `research-station`。
-2. 解压本项目，把全部文件上传到仓库根目录。
-3. Settings → Pages。
-4. Source 选择 `Deploy from a branch`。
-5. Branch 选择 `main`，Folder 选择 `/root`，保存。
+Admin 原型密码：
 
-## 修改资源
-编辑 `data/resources.json`，复制现有对象并修改。
-
-## 修改研究领域
-编辑 `data/research.json`。
-
-## 修改语言学习
-编辑 `data/languages.json`，其中 `progress` 为 0–100。
-
-## 本地预览
-直接双击 HTML 时浏览器可能阻止读取 JSON。可在项目文件夹运行：
-
-```bash
-python -m http.server 8000
+```text
+creche
 ```
 
-访问 `http://localhost:8000`。部署到 GitHub Pages 后无需这一步。
+可以在网页里新增、编辑、删除内容，并立即出现在 Outputs、Archive 和搜索结果中。
+
+但数据只保存在当前浏览器的 localStorage：
+
+- 不会跨设备同步
+- 其他访客看不到你后来添加的内容
+- 清理浏览器数据后会消失
+- 密码不是真正安全登录
+- 文件名可以填写，但文件不会真正上传
+
+确认界面后，正式版再接 Supabase，实现真实登录、数据库、跨设备同步和文件上传。
