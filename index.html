@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CRECHE</title>
   <meta name="description" content="Personal research archive">
-  <link rel="stylesheet" href="assets/styles.css?v=20260725-5">
+  <link rel="stylesheet" href="assets/styles.css?v=20260725-6">
 </head>
 <body>
   <header class="site-header">
@@ -81,6 +81,8 @@
               <label><span data-i18n="type">类型</span><select id="item-kind"><option value="output" data-i18n="kindOutput">成果</option><option value="bibliography" data-i18n="kindBibliography">参考文献</option><option value="resource" data-i18n="kindResource">资料</option></select></label>
               <label><span data-i18n="originalLanguage">原始语言</span><select id="item-original-language"><option value="zh">中文</option><option value="en">English</option><option value="it">Italiano</option></select></label>
               <label><span data-i18n="date">日期</span><input id="item-date" placeholder="2026-07-25"></label>
+              <label><span data-i18n="status">状态</span><select id="item-status"><option value="published" data-i18n="published">已发布</option><option value="draft" data-i18n="draft">草稿</option></select></label>
+              <label class="check-label"><input id="item-pinned" type="checkbox"><span data-i18n="pinned">置顶</span></label>
               <label><span data-i18n="sourceUrl">来源网址</span><input id="item-url" type="url" placeholder="https://"></label>
               <label class="wide"><span data-i18n="uploadFile">上传文件</span><input id="item-file" type="file"></label>
               <div id="existing-file" class="wide existing-file hidden"></div>
@@ -99,11 +101,11 @@
               <div class="wide lang-panel hidden" data-lang-panel="it">
                 <label>Titolo italiano<input id="title-it"></label><label>Categoria (singola)<input id="category-it" placeholder="es. Analisi di un articolo"></label><label>Ambiti (multipli)<input id="fields-it" placeholder="Teoria politica, Teoria femminista, Studi di genere"></label><label>Corso (facoltativo)<input id="course-it" placeholder="es. Teoria politica"></label><label>Riassunto<textarea id="summary-it" rows="4"></textarea></label><label>Testo / appunti<textarea id="body-it" rows="7"></textarea></label><label>Parole chiave (multiple)<input id="keywords-it" placeholder="Nancy Fraser, cura, riproduzione sociale"></label>
               </div>
-              <div class="wide form-actions"><button class="primary-button" type="submit" data-i18n="save">保存</button><button id="delete-item" class="danger-button hidden" type="button" data-i18n="delete">删除</button></div>
+              <div class="wide form-actions"><button class="primary-button" type="submit" data-i18n="save">保存</button><button id="duplicate-item" class="secondary-button hidden" type="button" data-i18n="duplicate">复制</button><button id="delete-item" class="danger-button hidden" type="button" data-i18n="moveToTrash">移入回收站</button></div>
               <p id="save-status" class="wide status"></p>
             </form>
           </div>
-          <div><div class="admin-subhead"><h3 data-i18n="content">内容</h3><span id="content-count"></span></div><div id="admin-list" class="admin-list"></div></div>
+          <div><div class="admin-subhead"><h3 data-i18n="content">内容</h3><span id="content-count"></span></div><div class="admin-list-filters"><button type="button" class="active" data-admin-filter="active" data-i18n="activeItems">现有内容</button><button type="button" data-admin-filter="draft" data-i18n="drafts">草稿</button><button type="button" data-admin-filter="trash" data-i18n="trash">回收站</button></div><div id="admin-list" class="admin-list"></div></div>
         </div>
       </div>
     </div>
@@ -111,6 +113,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/config.js?v=20260725-5"></script>
-  <script src="assets/app.js?v=20260725-5"></script>
+  <script src="assets/app.js?v=20260725-6"></script>
 </body>
 </html>
