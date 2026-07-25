@@ -1,7 +1,8 @@
 const q=s=>document.querySelector(s); const qa=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
 const I18N={zh:{outputs:"成果",archive:"资料库",latestOutputs:"最新成果",latestArchive:"最新资料",searchResults:"搜索结果",close:"关闭",viewAll:"查看全部 →",search:"搜索成果、资料、主题或作者……",allOutputs:"全部成果",allArchive:"全部资料",filterSearch:"在当前列表中搜索",filterField:"筛选领域",open:"打开",noContent:"暂无内容。",noResults:"没有找到结果。",original:"原始语言",openLink:"打开网页",openFile:"打开文件",fallback:"当前语言尚无内容，以下显示原始语言。"},en:{outputs:"OUTPUTS",archive:"ARCHIVE",latestOutputs:"LATEST OUTPUTS",latestArchive:"LATEST ARCHIVE",searchResults:"SEARCH RESULTS",close:"CLOSE",viewAll:"View all →",search:"Search outputs, archive, topics or authors…",allOutputs:"ALL OUTPUTS",allArchive:"ALL ARCHIVE",filterSearch:"Search this list",filterField:"Filter by field",open:"Open",noContent:"No content yet.",noResults:"No results.",original:"Original language",openLink:"Open link",openFile:"Open file",fallback:"This language is not available; the original language is shown."},it:{outputs:"ELABORATI",archive:"ARCHIVIO",latestOutputs:"ELABORATI RECENTI",latestArchive:"ARCHIVIO RECENTE",searchResults:"RISULTATI",close:"CHIUDI",viewAll:"Vedi tutto →",search:"Cerca elaborati, risorse, temi o autori…",allOutputs:"TUTTI GLI ELABORATI",allArchive:"TUTTO L’ARCHIVIO",filterSearch:"Cerca in questo elenco",filterField:"Filtra per ambito",open:"Apri",noContent:"Nessun contenuto.",noResults:"Nessun risultato.",original:"Lingua originale",openLink:"Apri il link",openFile:"Apri il file",fallback:"La traduzione non è disponibile; viene mostrata la lingua originale."}};
-let lang=localStorage.getItem("creche-language")||"zh",items=[],editingId=null,currentListKind=null,supabase=null,currentUser=null;
+let lang="zh",items=[],editingId=null,currentListKind=null,supabase=null,currentUser=null;
+try{lang=localStorage.getItem("creche-language")||"zh"}catch(_){lang="zh"}
 function t(k){return I18N[lang][k]||k} function configured(){const c=window.CRECHE_CONFIG||{};return c.supabaseUrl&&!c.supabaseUrl.includes("PASTE_")&&c.supabaseAnonKey&&!c.supabaseAnonKey.includes("PASTE_")}
 function localized(item,key,desired=lang){const obj=item[key]||{};const original=item.original_language||"en";return obj[desired]||obj[original]||obj.en||obj.it||obj.zh||""}
 function tagsLocalized(item,desired=lang){const obj=item.tags||{};return obj[desired]||obj[item.original_language]||obj.en||obj.it||obj.zh||[]}
@@ -27,5 +28,40 @@ function payload(fileMeta={}){const p={kind:q("#item-kind").value,original_langu
 async function uploadSelected(){const file=q("#item-file").files[0];if(!file)return{};const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const path=`${Date.now()}-${safe}`;const {error}=await supabase.storage.from(window.CRECHE_CONFIG.storageBucket).upload(path,file);if(error)throw error;const {data}=supabase.storage.from(window.CRECHE_CONFIG.storageBucket).getPublicUrl(path);return{file_url:data.publicUrl,file_name:file.name,file_path:path}}
 async function saveContent(e){e.preventDefault();q("#save-status").textContent="Saving…";try{const fm=await uploadSelected();let result;if(editingId)result=await supabase.from("content_items").update(payload(fm)).eq("id",editingId).select().single();else result=await supabase.from("content_items").insert(payload(fm)).select().single();if(result.error)throw result.error;await loadItems();renderAll();resetForm();q("#save-status").textContent="Saved."}catch(err){q("#save-status").textContent=err.message}}
 async function deleteCurrent(){if(!editingId||!confirm("Delete this entry?"))return;const i=items.find(x=>x.id===editingId);if(i?.file_path)await supabase.storage.from(window.CRECHE_CONFIG.storageBucket).remove([i.file_path]);const {error}=await supabase.from("content_items").delete().eq("id",editingId);if(error){q("#save-status").textContent=error.message;return}await loadItems();renderAll();resetForm()}
-document.addEventListener("DOMContentLoaded",async()=>{qa("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("creche-language",lang);applyLanguage()});await loadItems();applyLanguage();q("#hero-search-form").onsubmit=e=>{e.preventDefault();renderSearchResults(q("#hero-search").value);q("#search-results-section").classList.remove("hidden");q("#search-results-section").scrollIntoView({behavior:"smooth"})};q("#close-search-results").onclick=()=>q("#search-results-section").classList.add("hidden");qa("[data-show-all]").forEach(b=>b.onclick=()=>{currentListKind=b.dataset.showAll;q("#all-content-title").textContent=currentListKind==="output"?t("allOutputs"):t("allArchive");q("#all-content").classList.remove("hidden");renderAllContent();q("#all-content").scrollIntoView({behavior:"smooth"})});q("#close-all-content").onclick=()=>q("#all-content").classList.add("hidden");q("#filter-search").oninput=renderAllContent;q("#filter-field").oninput=renderAllContent;q("#open-admin").onclick=()=>q("#admin-dialog").showModal();q("[data-close-admin]").onclick=()=>q("#admin-dialog").close();q("[data-close-item]").onclick=()=>q("#item-dialog").close();q("#admin-login-button").onclick=async()=>{if(!supabase){q("#login-error").textContent="Supabase is not configured.";return}const {data,error}=await supabase.auth.signInWithPassword({email:val("#admin-email"),password:q("#admin-password").value});if(error)q("#login-error").textContent=error.message;else{currentUser=data.user;q("#login-error").textContent="";syncAdminState()}};q("#admin-logout").onclick=async()=>{await supabase.auth.signOut();currentUser=null;syncAdminState()};q("#reset-form").onclick=resetForm;q("#content-form").onsubmit=saveContent;q("#delete-item").onclick=deleteCurrent;qa("[data-edit-lang]").forEach(b=>b.onclick=()=>{qa("[data-edit-lang]").forEach(x=>x.classList.toggle("active",x===b));qa("[data-lang-panel]").forEach(x=>x.classList.toggle("hidden",x.dataset.langPanel!==b.dataset.editLang))})});
+document.addEventListener("DOMContentLoaded",()=>{
+  // Bind all interface controls immediately. Network/database loading must never block clicks.
+  qa("[data-lang]").forEach(b=>b.addEventListener("click",()=>{
+    lang=b.dataset.lang;
+    try{localStorage.setItem("creche-language",lang)}catch(_){}
+    applyLanguage();
+  }));
+
+  q("#hero-search-form").addEventListener("submit",e=>{e.preventDefault();renderSearchResults(q("#hero-search").value);q("#search-results-section").classList.remove("hidden");q("#search-results-section").scrollIntoView({behavior:"smooth"})});
+  q("#close-search-results").addEventListener("click",()=>q("#search-results-section").classList.add("hidden"));
+  qa("[data-show-all]").forEach(b=>b.addEventListener("click",()=>{currentListKind=b.dataset.showAll;q("#all-content-title").textContent=currentListKind==="output"?t("allOutputs"):t("allArchive");q("#all-content").classList.remove("hidden");renderAllContent();q("#all-content").scrollIntoView({behavior:"smooth"})}));
+  q("#close-all-content").addEventListener("click",()=>q("#all-content").classList.add("hidden"));
+  q("#filter-search").addEventListener("input",renderAllContent);
+  q("#filter-field").addEventListener("input",renderAllContent);
+
+  q("#open-admin").addEventListener("click",()=>{
+    const d=q("#admin-dialog");
+    if(typeof d.showModal==="function") d.showModal(); else d.setAttribute("open","");
+  });
+  q("[data-close-admin]").addEventListener("click",()=>{const d=q("#admin-dialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open")});
+  q("[data-close-item]").addEventListener("click",()=>{const d=q("#item-dialog");if(typeof d.close==="function")d.close();else d.removeAttribute("open")});
+
+  q("#admin-login-button").addEventListener("click",async()=>{
+    if(!supabase){q("#login-error").textContent="Supabase is still loading or is not configured. Please wait a few seconds and try again.";return}
+    const {data,error}=await supabase.auth.signInWithPassword({email:val("#admin-email"),password:q("#admin-password").value});
+    if(error)q("#login-error").textContent=error.message;else{currentUser=data.user;q("#login-error").textContent="";syncAdminState()}
+  });
+  q("#admin-logout").addEventListener("click",async()=>{if(supabase)await supabase.auth.signOut();currentUser=null;syncAdminState()});
+  q("#reset-form").addEventListener("click",resetForm);
+  q("#content-form").addEventListener("submit",saveContent);
+  q("#delete-item").addEventListener("click",deleteCurrent);
+  qa("[data-edit-lang]").forEach(b=>b.addEventListener("click",()=>{qa("[data-edit-lang]").forEach(x=>x.classList.toggle("active",x===b));qa("[data-lang-panel]").forEach(x=>x.classList.toggle("hidden",x.dataset.langPanel!==b.dataset.editLang))}));
+
+  applyLanguage();
+  loadItems().then(()=>{applyLanguage()}).catch(err=>{q("#connection-note").textContent=err?.message||String(err);q("#connection-note").classList.remove("hidden")});
+});
 window.openItem=openItem;window.editItem=editItem;
