@@ -1,22 +1,41 @@
-# CRECHE V3 — 三语前台管理版
+-- Run this entire file once in Supabase > SQL Editor.
+create extension if not exists pgcrypto;
 
-这是在 V3 视觉基础上升级的版本。访客一次只看到所选语言；搜索会同时检索中文、英文和意大利语。你可以从网页右上角 ADMIN 登录，新增、修改、删除内容并上传文件。保存后所有访客会立即看到，不再需要修改 GitHub 中的 content.json。
+create table if not exists public.content_items (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('output','resource','bibliography')),
+  original_language text not null default 'zh' check (original_language in ('zh','en','it')),
+  date text, source_url text, file_url text, file_name text, file_path text,
+  title_zh text, title_en text, title_it text,
+  category_zh text, category_en text, category_it text,
+  field_zh text, field_en text, field_it text,
+  course_zh text, course_en text, course_it text,
+  fields_zh text[] not null default '{}', fields_en text[] not null default '{}', fields_it text[] not null default '{}',
+  summary_zh text, summary_en text, summary_it text,
+  body_zh text, body_en text, body_it text,
+  tags_zh text[] not null default '{}', tags_en text[] not null default '{}', tags_it text[] not null default '{}',
+  keywords_zh text[] not null default '{}', keywords_en text[] not null default '{}', keywords_it text[] not null default '{}',
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
 
-## 首次设置（只做一次）
+create or replace function public.set_updated_at() returns trigger language plpgsql as $$begin new.updated_at=now(); return new; end$$;
+drop trigger if exists content_items_updated_at on public.content_items;
+create trigger content_items_updated_at before update on public.content_items for each row execute function public.set_updated_at();
 
-1. 在 Supabase 创建一个免费项目。
-2. 打开 SQL Editor，复制并运行 `supabase/setup.sql` 全部内容。
-3. 在 Supabase 的 Authentication > Users 中创建你的管理员账户（邮箱和密码）。不要开放公开注册。
-4. 打开 Project Settings > API，复制 Project URL 和 anon/public key。
-5. 编辑 `assets/config.js`，替换两个 `PASTE_...` 值。
-6. 把这个文件夹里的全部文件上传并覆盖 GitHub 仓库根目录。Vercel 会自动重新部署。
+alter table public.content_items enable row level security;
+drop policy if exists "Public can read content" on public.content_items;
+create policy "Public can read content" on public.content_items for select using (true);
+drop policy if exists "Authenticated users can insert" on public.content_items;
+create policy "Authenticated users can insert" on public.content_items for insert to authenticated with check (true);
+drop policy if exists "Authenticated users can update" on public.content_items;
+create policy "Authenticated users can update" on public.content_items for update to authenticated using (true) with check (true);
+drop policy if exists "Authenticated users can delete" on public.content_items;
+create policy "Authenticated users can delete" on public.content_items for delete to authenticated using (true);
 
-## 日常使用
-
-访问网站，点右上角 ADMIN，用 Supabase 中创建的邮箱和密码登录。每条内容有“中文 / English / Italiano”三个编辑标签页。三种语言保存在同一条记录中，但访客只看到当前选择的语言。正文可以只保留原始语言；缺少当前语言时，网站会回退显示原始语言并提示。
-
-文件会上传到 Supabase Storage 的 `creche-files` bucket。网页链接保存在 Source URL。
-
-## 安全说明
-
-`assets/config.js` 中的 publishable key 可以公开。真正的权限由 `setup.sql` 中的 Row Level Security 控制：任何访客只能读取；只有已登录的 Supabase 用户可以写入或删除。不要把 service_role key 放进网页。
+insert into storage.buckets (id,name,public) values ('creche-files','creche-files',true) on conflict (id) do update set public=true;
+drop policy if exists "Public can read creche files" on storage.objects;
+create policy "Public can read creche files" on storage.objects for select using (bucket_id='creche-files');
+drop policy if exists "Authenticated users can upload creche files" on storage.objects;
+create policy "Authenticated users can upload creche files" on storage.objects for insert to authenticated with check (bucket_id='creche-files');
+drop policy if exists "Authenticated users can delete creche files" on storage.objects;
+create policy "Authenticated users can delete creche files" on storage.objects for delete to authenticated using (bucket_id='creche-files');
