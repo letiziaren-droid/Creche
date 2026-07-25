@@ -1,253 +1,31 @@
-const STORAGE_KEY = "crecheContentV3";
-let items = [];
-let editingId = null;
-let currentListKind = null;
-
-const q = s => document.querySelector(s);
-const esc = s => String(s ?? "")
-  .replaceAll("&","&amp;").replaceAll("<","&lt;")
-  .replaceAll(">","&gt;").replaceAll('"',"&quot;")
-  .replaceAll("'","&#039;");
-
-async function loadItems(){
-  const local = localStorage.getItem(STORAGE_KEY);
-  if(local){
-    try{ items = JSON.parse(local); return; }catch(e){}
-  }
-  const response = await fetch("data/content.json");
-  items = await response.json();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-}
-
-function saveItems(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  renderAll();
-}
-
-function searchableText(item){
-  return [
-    item.title,item.category,item.field,item.language,item.date,
-    item.summary,item.body,item.file,...(item.tags || [])
-  ].join(" ").toLowerCase();
-}
-
-function thumbText(item){
-  const words = item.title.split(/\s+/).filter(Boolean);
-  return words.slice(0,2).map(w => w[0]).join("").toUpperCase() || "•";
-}
-
-function renderCompactList(kind, target, limit=3){
-  const filtered = items.filter(i => i.kind === kind).slice(0,limit);
-  q(target).innerHTML = filtered.map(item => `
-    <article class="content-row">
-      <div class="thumb ${item.kind}">${esc(thumbText(item))}</div>
-      <div class="content-main">
-        <h3 class="content-title">${esc(item.title)}</h3>
-        <div class="content-meta">
-          <span>${esc(item.category)}</span>
-          <span>·</span>
-          <span>${esc(item.field)}</span>
-        </div>
-      </div>
-      <div class="content-date">${esc(item.date || item.language.slice(0,2).toUpperCase())}</div>
-      <button onclick="openItem('${item.id}')">Open</button>
-    </article>
-  `).join("") || "<p>No content yet.</p>";
-}
-
-function renderSearchResults(term){
-  const t = term.trim().toLowerCase();
-  const results = items.filter(i => searchableText(i).includes(t));
-  q("#search-results").innerHTML = results.map(item => `
-    <article class="search-card">
-      <h3>${esc(item.title)}</h3>
-      <div class="content-meta">
-        <span>${esc(item.kind)}</span><span>·</span>
-        <span>${esc(item.category)}</span><span>·</span>
-        <span>${esc(item.language)}</span>
-      </div>
-      <p>${esc(item.summary)}</p>
-      <button class="link-button" onclick="openItem('${item.id}')">Open →</button>
-    </article>
-  `).join("") || "<p>No results.</p>";
-}
-
-function renderAllContent(){
-  const term = q("#filter-search").value.trim().toLowerCase();
-  const language = q("#filter-language").value;
-  const field = q("#filter-field").value;
-  const filtered = items.filter(i =>
-    (!currentListKind || i.kind === currentListKind) &&
-    searchableText(i).includes(term) &&
-    (!language || i.language === language) &&
-    (!field || i.field === field)
-  );
-  q("#all-content-list").innerHTML = filtered.map(item => `
-    <article class="content-row">
-      <div class="thumb ${item.kind}">${esc(thumbText(item))}</div>
-      <div class="content-main">
-        <h3 class="content-title">${esc(item.title)}</h3>
-        <div class="content-meta">
-          <span>${esc(item.category)}</span><span>·</span>
-          <span>${esc(item.field)}</span><span>·</span>
-          <span>${esc(item.language)}</span>
-        </div>
-      </div>
-      <div class="content-date">${esc(item.date || "")}</div>
-      <button onclick="openItem('${item.id}')">Open</button>
-    </article>
-  `).join("") || "<p>No matching content.</p>";
-}
-
-function populateFields(){
-  const fields = [...new Set(items.map(i => i.field).filter(Boolean))].sort();
-  q("#filter-field").innerHTML = '<option value="">All fields</option>' +
-    fields.map(f => `<option>${esc(f)}</option>`).join("");
-}
-
-function openItem(id){
-  const item = items.find(i => i.id === id);
-  if(!item) return;
-  q("#item-detail").innerHTML = `
-    <div class="item-detail">
-      <div class="content-meta">
-        <span>${esc(item.kind)}</span><span>·</span>
-        <span>${esc(item.category)}</span><span>·</span>
-        <span>${esc(item.language)}</span>
-      </div>
-      <h2>${esc(item.title)}</h2>
-      <p>${esc(item.summary)}</p>
-      ${item.body ? `<p class="item-body">${esc(item.body)}</p>` : ""}
-      <div class="item-links">
-        ${item.url ? `<a href="${esc(item.url)}" target="_blank" rel="noreferrer">Open link</a>` : ""}
-        ${item.file ? `<span>File: ${esc(item.file)}</span>` : ""}
-      </div>
-    </div>`;
-  q("#item-dialog").showModal();
-}
-
-function renderAdmin(){
-  q("#content-count").textContent = `${items.length} entries`;
-  q("#admin-list").innerHTML = items.map(item => `
-    <div class="admin-row">
-      <button onclick="editItem('${item.id}')">
-        <strong>${esc(item.title)}</strong>
-        <small>${esc(item.kind)} · ${esc(item.category)} · ${esc(item.language)}</small>
-      </button>
-    </div>
-  `).join("");
-}
-
-function editItem(id){
-  const item = items.find(i => i.id === id);
-  if(!item) return;
-  editingId = id;
-  q("#form-heading").textContent = "Edit content";
-  q("#item-kind").value = item.kind;
-  q("#item-title").value = item.title || "";
-  q("#item-category").value = item.category || "";
-  q("#item-field").value = item.field || "";
-  q("#item-language").value = item.language || "Italian";
-  q("#item-date").value = item.date || "";
-  q("#item-summary").value = item.summary || "";
-  q("#item-body").value = item.body || "";
-  q("#item-tags").value = (item.tags || []).join(", ");
-  q("#item-url").value = item.url || "";
-  q("#item-file").value = item.file || "";
-  q("#delete-item").classList.remove("hidden");
-}
-
-function resetForm(){
-  editingId = null;
-  q("#content-form").reset();
-  q("#item-kind").value = "output";
-  q("#item-language").value = "Italian";
-  q("#form-heading").textContent = "Add content";
-  q("#delete-item").classList.add("hidden");
-}
-
-function renderAll(){
-  renderCompactList("output","#outputs-list",3);
-  renderCompactList("resource","#archive-list",3);
-  renderAdmin();
-  populateFields();
-  if(!q("#all-content").classList.contains("hidden")) renderAllContent();
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-  await loadItems();
-  renderAll();
-
-  q("#hero-search-form").addEventListener("submit", e => {
-    e.preventDefault();
-    renderSearchResults(q("#hero-search").value);
-    q("#search-results-section").classList.remove("hidden");
-    q("#search-results-section").scrollIntoView({behavior:"smooth"});
-  });
-
-  q("#open-search").addEventListener("click", () => q("#hero-search").focus());
-  q("#close-search-results").addEventListener("click", () => q("#search-results-section").classList.add("hidden"));
-
-  document.querySelectorAll("[data-show-all]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      currentListKind = btn.dataset.showAll;
-      q("#all-content-title").textContent = currentListKind === "output" ? "ALL OUTPUTS" : "ALL ARCHIVE";
-      q("#all-content").classList.remove("hidden");
-      renderAllContent();
-      q("#all-content").scrollIntoView({behavior:"smooth"});
-    });
-  });
-
-  q("#close-all-content").addEventListener("click", () => q("#all-content").classList.add("hidden"));
-  q("#filter-search").addEventListener("input", renderAllContent);
-  q("#filter-language").addEventListener("change", renderAllContent);
-  q("#filter-field").addEventListener("change", renderAllContent);
-
-  q("#open-admin").addEventListener("click", () => q("#admin-dialog").showModal());
-  q("[data-close-admin]").addEventListener("click", () => q("#admin-dialog").close());
-  q("[data-close-item]").addEventListener("click", () => q("#item-dialog").close());
-
-  q("#admin-login-button").addEventListener("click", () => {
-    if(q("#admin-password").value === "creche"){
-      q("#admin-login").classList.add("hidden");
-      q("#admin-panel").classList.remove("hidden");
-      q("#login-error").textContent = "";
-    }else{
-      q("#login-error").textContent = "Incorrect password.";
-    }
-  });
-
-  q("#reset-form").addEventListener("click", resetForm);
-
-  q("#content-form").addEventListener("submit", e => {
-    e.preventDefault();
-    const item = {
-      id: editingId || `item-${Date.now()}`,
-      kind: q("#item-kind").value,
-      title: q("#item-title").value.trim(),
-      category: q("#item-category").value.trim(),
-      field: q("#item-field").value.trim(),
-      language: q("#item-language").value,
-      date: q("#item-date").value.trim(),
-      summary: q("#item-summary").value.trim(),
-      body: q("#item-body").value.trim(),
-      tags: q("#item-tags").value.split(",").map(x => x.trim()).filter(Boolean),
-      url: q("#item-url").value.trim(),
-      file: q("#item-file").value.trim()
-    };
-    items = editingId ? items.map(x => x.id === editingId ? item : x) : [item,...items];
-    saveItems();
-    resetForm();
-  });
-
-  q("#delete-item").addEventListener("click", () => {
-    if(editingId && confirm("Delete this entry?")){
-      items = items.filter(x => x.id !== editingId);
-      saveItems();
-      resetForm();
-    }
-  });
-});
-
-window.openItem = openItem;
-window.editItem = editItem;
+const q=s=>document.querySelector(s); const qa=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+const I18N={zh:{outputs:"成果",archive:"资料库",latestOutputs:"最新成果",latestArchive:"最新资料",searchResults:"搜索结果",close:"关闭",viewAll:"查看全部 →",search:"搜索成果、资料、主题或作者……",allOutputs:"全部成果",allArchive:"全部资料",filterSearch:"在当前列表中搜索",filterField:"筛选领域",open:"打开",noContent:"暂无内容。",noResults:"没有找到结果。",original:"原始语言",openLink:"打开网页",openFile:"打开文件",fallback:"当前语言尚无内容，以下显示原始语言。"},en:{outputs:"OUTPUTS",archive:"ARCHIVE",latestOutputs:"LATEST OUTPUTS",latestArchive:"LATEST ARCHIVE",searchResults:"SEARCH RESULTS",close:"CLOSE",viewAll:"View all →",search:"Search outputs, archive, topics or authors…",allOutputs:"ALL OUTPUTS",allArchive:"ALL ARCHIVE",filterSearch:"Search this list",filterField:"Filter by field",open:"Open",noContent:"No content yet.",noResults:"No results.",original:"Original language",openLink:"Open link",openFile:"Open file",fallback:"This language is not available; the original language is shown."},it:{outputs:"ELABORATI",archive:"ARCHIVIO",latestOutputs:"ELABORATI RECENTI",latestArchive:"ARCHIVIO RECENTE",searchResults:"RISULTATI",close:"CHIUDI",viewAll:"Vedi tutto →",search:"Cerca elaborati, risorse, temi o autori…",allOutputs:"TUTTI GLI ELABORATI",allArchive:"TUTTO L’ARCHIVIO",filterSearch:"Cerca in questo elenco",filterField:"Filtra per ambito",open:"Apri",noContent:"Nessun contenuto.",noResults:"Nessun risultato.",original:"Lingua originale",openLink:"Apri il link",openFile:"Apri il file",fallback:"La traduzione non è disponibile; viene mostrata la lingua originale."}};
+let lang=localStorage.getItem("creche-language")||"zh",items=[],editingId=null,currentListKind=null,supabase=null,currentUser=null;
+function t(k){return I18N[lang][k]||k} function configured(){const c=window.CRECHE_CONFIG||{};return c.supabaseUrl&&!c.supabaseUrl.includes("PASTE_")&&c.supabaseAnonKey&&!c.supabaseAnonKey.includes("PASTE_")}
+function localized(item,key,desired=lang){const obj=item[key]||{};const original=item.original_language||"en";return obj[desired]||obj[original]||obj.en||obj.it||obj.zh||""}
+function tagsLocalized(item,desired=lang){const obj=item.tags||{};return obj[desired]||obj[item.original_language]||obj.en||obj.it||obj.zh||[]}
+function hasCurrentLanguage(item){return Boolean((item.title||{})[lang]||(item.summary||{})[lang]||(item.body||{})[lang])}
+function searchableText(i){return [i.kind,i.original_language,i.date,i.source_url,...Object.values(i.title||{}),...Object.values(i.category||{}),...Object.values(i.field||{}),...Object.values(i.summary||{}),...Object.values(i.body||{}),...Object.values(i.tags||{}).flat()].join(" ").toLowerCase()}
+function thumbText(i){const w=localized(i,"title").split(/\s+/).filter(Boolean);return w.slice(0,2).map(x=>x[0]).join("").toUpperCase()||"•"}
+function applyLanguage(){document.documentElement.lang=lang==="zh"?"zh-CN":lang;qa("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));q("#hero-search").placeholder=t("search");q("#filter-search").placeholder=t("filterSearch");q("#filter-field").placeholder=t("filterField");qa("[data-lang]").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));renderAll()}
+async function loadItems(){if(!configured()){q("#connection-note").textContent="Supabase 尚未连接：请先按照 README 完成一次性设置。";q("#connection-note").classList.remove("hidden");items=[];return} supabase=window.supabase.createClient(window.CRECHE_CONFIG.supabaseUrl,window.CRECHE_CONFIG.supabaseAnonKey);const {data,error}=await supabase.from("content_items").select("*").order("created_at",{ascending:false});if(error){q("#connection-note").textContent=error.message;q("#connection-note").classList.remove("hidden");items=[]}else items=(data||[]).map(normalizeItem);const {data:{session}}=await supabase.auth.getSession();currentUser=session?.user||null;syncAdminState()}
+function normalizeItem(r){return {...r,title:{zh:r.title_zh||"",en:r.title_en||"",it:r.title_it||""},category:{zh:r.category_zh||"",en:r.category_en||"",it:r.category_it||""},field:{zh:r.field_zh||"",en:r.field_en||"",it:r.field_it||""},summary:{zh:r.summary_zh||"",en:r.summary_en||"",it:r.summary_it||""},body:{zh:r.body_zh||"",en:r.body_en||"",it:r.body_it||""},tags:{zh:r.tags_zh||[],en:r.tags_en||[],it:r.tags_it||[]}}}
+function compact(kind,target,limit=3){const list=items.filter(i=>i.kind===kind).slice(0,limit);q(target).innerHTML=list.map(rowHtml).join("")||`<p>${t("noContent")}</p>`}
+function rowHtml(i){return `<article class="content-row"><div class="thumb ${i.kind}">${esc(thumbText(i))}</div><div class="content-main"><h3 class="content-title">${esc(localized(i,"title"))}</h3><div class="content-meta"><span>${esc(localized(i,"category"))}</span><span>·</span><span>${esc(localized(i,"field"))}</span></div></div><div class="content-date">${esc(i.date||"")}</div><button onclick="openItem('${i.id}')">${t("open")}</button></article>`}
+function renderSearchResults(term){const x=term.trim().toLowerCase();const list=items.filter(i=>searchableText(i).includes(x));q("#search-results").innerHTML=list.map(i=>`<article class="search-card"><h3>${esc(localized(i,"title"))}</h3><div class="content-meta"><span>${esc(localized(i,"category"))}</span><span>·</span><span>${esc(localized(i,"field"))}</span></div><p>${esc(localized(i,"summary"))}</p><button class="link-button" onclick="openItem('${i.id}')">${t("open")} →</button></article>`).join("")||`<p>${t("noResults")}</p>`}
+function renderAllContent(){const term=q("#filter-search").value.trim().toLowerCase(),field=q("#filter-field").value.trim().toLowerCase();const list=items.filter(i=>(!currentListKind||i.kind===currentListKind)&&searchableText(i).includes(term)&&(!field||localized(i,"field").toLowerCase().includes(field)));q("#all-content-list").innerHTML=list.map(rowHtml).join("")||`<p>${t("noResults")}</p>`}
+function openItem(id){const i=items.find(x=>x.id===id);if(!i)return;const fallback=!hasCurrentLanguage(i);q("#item-detail").innerHTML=`<div class="item-detail"><div class="content-meta"><span>${esc(localized(i,"category"))}</span><span>·</span><span>${esc(localized(i,"field"))}</span><span>·</span><span>${t("original")}: ${esc(i.original_language.toUpperCase())}</span></div>${fallback?`<p class="fallback-note">${t("fallback")}</p>`:""}<h2>${esc(localized(i,"title"))}</h2><p>${esc(localized(i,"summary"))}</p>${localized(i,"body")?`<p class="item-body">${esc(localized(i,"body"))}</p>`:""}<div class="tag-list">${tagsLocalized(i).map(x=>`<span>${esc(x)}</span>`).join("")}</div><div class="item-links">${i.source_url?`<a href="${esc(i.source_url)}" target="_blank" rel="noreferrer">${t("openLink")}</a>`:""}${i.file_url?`<a href="${esc(i.file_url)}" target="_blank" rel="noreferrer">${t("openFile")}</a>`:""}</div></div>`;q("#item-dialog").showModal()}
+function renderAdmin(){q("#content-count").textContent=`${items.length} entries`;q("#admin-list").innerHTML=items.map(i=>`<div class="admin-row"><button onclick="editItem('${i.id}')"><strong>${esc(localized(i,"title",i.original_language)||"Untitled")}</strong><small>${esc(i.kind)} · ${esc(i.date||"")}</small></button></div>`).join("")}
+function renderAll(){compact("output","#outputs-list");compact("resource","#archive-list");renderAdmin();if(!q("#all-content").classList.contains("hidden"))renderAllContent()}
+function syncAdminState(){const logged=!!currentUser;q("#admin-login").classList.toggle("hidden",logged);q("#admin-panel").classList.toggle("hidden",!logged);q("#admin-user").textContent=currentUser?.email||""}
+function val(id){return q(id).value.trim()} function tags(id){return val(id).split(/[,，]/).map(x=>x.trim()).filter(Boolean)}
+function resetForm(){editingId=null;q("#content-form").reset();q("#item-kind").value="output";q("#item-original-language").value="zh";q("#form-heading").textContent="Add content";q("#delete-item").classList.add("hidden");q("#existing-file").classList.add("hidden");q("#save-status").textContent=""}
+function fillLang(i,l){q(`#title-${l}`).value=i[`title_${l}`]||"";q(`#category-${l}`).value=i[`category_${l}`]||"";q(`#field-${l}`).value=i[`field_${l}`]||"";q(`#summary-${l}`).value=i[`summary_${l}`]||"";q(`#body-${l}`).value=i[`body_${l}`]||"";q(`#tags-${l}`).value=(i[`tags_${l}`]||[]).join(", ")}
+function editItem(id){const i=items.find(x=>x.id===id);if(!i)return;editingId=id;q("#form-heading").textContent="Edit content";q("#item-kind").value=i.kind;q("#item-original-language").value=i.original_language;q("#item-date").value=i.date||"";q("#item-url").value=i.source_url||"";["zh","en","it"].forEach(l=>fillLang(i,l));q("#delete-item").classList.remove("hidden");if(i.file_url){q("#existing-file").innerHTML=`Current file: <a href="${esc(i.file_url)}" target="_blank">${esc(i.file_name||"open")}</a>`;q("#existing-file").classList.remove("hidden")}else q("#existing-file").classList.add("hidden")}
+function payload(fileMeta={}){const p={kind:q("#item-kind").value,original_language:q("#item-original-language").value,date:val("#item-date")||null,source_url:val("#item-url")||null,...fileMeta};for(const l of ["zh","en","it"]){p[`title_${l}`]=val(`#title-${l}`)||null;p[`category_${l}`]=val(`#category-${l}`)||null;p[`field_${l}`]=val(`#field-${l}`)||null;p[`summary_${l}`]=val(`#summary-${l}`)||null;p[`body_${l}`]=val(`#body-${l}`)||null;p[`tags_${l}`]=tags(`#tags-${l}`)}return p}
+async function uploadSelected(){const file=q("#item-file").files[0];if(!file)return{};const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const path=`${Date.now()}-${safe}`;const {error}=await supabase.storage.from(window.CRECHE_CONFIG.storageBucket).upload(path,file);if(error)throw error;const {data}=supabase.storage.from(window.CRECHE_CONFIG.storageBucket).getPublicUrl(path);return{file_url:data.publicUrl,file_name:file.name,file_path:path}}
+async function saveContent(e){e.preventDefault();q("#save-status").textContent="Saving…";try{const fm=await uploadSelected();let result;if(editingId)result=await supabase.from("content_items").update(payload(fm)).eq("id",editingId).select().single();else result=await supabase.from("content_items").insert(payload(fm)).select().single();if(result.error)throw result.error;await loadItems();renderAll();resetForm();q("#save-status").textContent="Saved."}catch(err){q("#save-status").textContent=err.message}}
+async function deleteCurrent(){if(!editingId||!confirm("Delete this entry?"))return;const i=items.find(x=>x.id===editingId);if(i?.file_path)await supabase.storage.from(window.CRECHE_CONFIG.storageBucket).remove([i.file_path]);const {error}=await supabase.from("content_items").delete().eq("id",editingId);if(error){q("#save-status").textContent=error.message;return}await loadItems();renderAll();resetForm()}
+document.addEventListener("DOMContentLoaded",async()=>{qa("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("creche-language",lang);applyLanguage()});await loadItems();applyLanguage();q("#hero-search-form").onsubmit=e=>{e.preventDefault();renderSearchResults(q("#hero-search").value);q("#search-results-section").classList.remove("hidden");q("#search-results-section").scrollIntoView({behavior:"smooth"})};q("#close-search-results").onclick=()=>q("#search-results-section").classList.add("hidden");qa("[data-show-all]").forEach(b=>b.onclick=()=>{currentListKind=b.dataset.showAll;q("#all-content-title").textContent=currentListKind==="output"?t("allOutputs"):t("allArchive");q("#all-content").classList.remove("hidden");renderAllContent();q("#all-content").scrollIntoView({behavior:"smooth"})});q("#close-all-content").onclick=()=>q("#all-content").classList.add("hidden");q("#filter-search").oninput=renderAllContent;q("#filter-field").oninput=renderAllContent;q("#open-admin").onclick=()=>q("#admin-dialog").showModal();q("[data-close-admin]").onclick=()=>q("#admin-dialog").close();q("[data-close-item]").onclick=()=>q("#item-dialog").close();q("#admin-login-button").onclick=async()=>{if(!supabase){q("#login-error").textContent="Supabase is not configured.";return}const {data,error}=await supabase.auth.signInWithPassword({email:val("#admin-email"),password:q("#admin-password").value});if(error)q("#login-error").textContent=error.message;else{currentUser=data.user;q("#login-error").textContent="";syncAdminState()}};q("#admin-logout").onclick=async()=>{await supabase.auth.signOut();currentUser=null;syncAdminState()};q("#reset-form").onclick=resetForm;q("#content-form").onsubmit=saveContent;q("#delete-item").onclick=deleteCurrent;qa("[data-edit-lang]").forEach(b=>b.onclick=()=>{qa("[data-edit-lang]").forEach(x=>x.classList.toggle("active",x===b));qa("[data-lang-panel]").forEach(x=>x.classList.toggle("hidden",x.dataset.langPanel!==b.dataset.editLang))})});
+window.openItem=openItem;window.editItem=editItem;

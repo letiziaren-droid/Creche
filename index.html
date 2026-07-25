@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Creche</title>
+  <title>CRECHE</title>
   <meta name="description" content="Personal research archive">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
@@ -11,8 +11,13 @@
   <header class="site-header">
     <a class="brand" href="#top">CRECHE</a>
     <nav class="main-nav" aria-label="Primary navigation">
-      <a href="#outputs">OUTPUTS</a>
-      <a href="#archive">ARCHIVE</a>
+      <a href="#outputs" data-i18n="outputs">成果</a>
+      <a href="#archive" data-i18n="archive">资料库</a>
+      <div class="language-switcher" aria-label="Language">
+        <button type="button" data-lang="zh">中</button><span>/</span>
+        <button type="button" data-lang="en">EN</button><span>/</span>
+        <button type="button" data-lang="it">IT</button>
+      </div>
       <button id="open-admin" class="admin-trigger" aria-label="Open admin">ADMIN</button>
     </nav>
   </header>
@@ -21,180 +26,90 @@
     <section class="hero">
       <img class="cat-illustration" src="assets/cats-line-art.png" alt="Two cats resting together, drawn in black line art">
       <form id="hero-search-form" class="hero-search">
-        <input id="hero-search" type="search" placeholder="Search outputs, archive, topics, authors..." autocomplete="off">
+        <input id="hero-search" type="search" placeholder="搜索成果、资料、主题或作者……" autocomplete="off">
         <button type="submit" aria-label="Search">⌕</button>
       </form>
+      <p id="connection-note" class="connection-note hidden"></p>
     </section>
 
     <section id="search-results-section" class="search-results-section hidden">
-      <div class="section-bar">
-        <h2>SEARCH RESULTS</h2>
-        <button id="close-search-results" class="link-button">CLOSE</button>
-      </div>
+      <div class="section-bar"><h2 data-i18n="searchResults">搜索结果</h2><button id="close-search-results" class="link-button" data-i18n="close">关闭</button></div>
       <div id="search-results" class="search-results"></div>
     </section>
 
     <section class="home-columns">
       <div id="outputs" class="column-section">
-        <div class="section-bar">
-          <h2>LATEST OUTPUTS</h2>
-          <button class="link-button" data-show-all="output">View all →</button>
-        </div>
+        <div class="section-bar"><h2 data-i18n="latestOutputs">最新成果</h2><button class="link-button" data-show-all="output" data-i18n="viewAll">查看全部 →</button></div>
         <div id="outputs-list" class="content-list"></div>
       </div>
-
       <div id="archive" class="column-section">
-        <div class="section-bar">
-          <h2>LATEST ARCHIVE</h2>
-          <button class="link-button" data-show-all="resource">View all →</button>
-        </div>
+        <div class="section-bar"><h2 data-i18n="latestArchive">最新资料</h2><button class="link-button" data-show-all="resource" data-i18n="viewAll">查看全部 →</button></div>
         <div id="archive-list" class="content-list"></div>
       </div>
     </section>
 
     <section id="all-content" class="all-content hidden">
-      <div class="section-bar">
-        <h2 id="all-content-title">ALL CONTENT</h2>
-        <button id="close-all-content" class="link-button">CLOSE</button>
-      </div>
-      <div class="filters">
-        <input id="filter-search" type="search" placeholder="Search">
-        <select id="filter-language">
-          <option value="">All languages</option>
-          <option>Italian</option>
-          <option>English</option>
-          <option>French</option>
-          <option>Chinese</option>
-        </select>
-        <select id="filter-field">
-          <option value="">All fields</option>
-        </select>
-      </div>
+      <div class="section-bar"><h2 id="all-content-title"></h2><button id="close-all-content" class="link-button" data-i18n="close">关闭</button></div>
+      <div class="filters"><input id="filter-search" type="search"><input id="filter-field" type="search"></div>
       <div id="all-content-list" class="content-list full-list"></div>
-    </section>
-
-      <p>Personal research archive.</p>
     </section>
   </main>
 
-  <footer>
-    <span>© 2026 Creche</span>
-  </footer>
+  <footer><span>© 2026 Creche</span></footer>
 
   <dialog id="item-dialog" class="item-dialog">
-    <button class="dialog-close" data-close-item>×</button>
-    <div id="item-detail"></div>
+    <button class="dialog-close" data-close-item>×</button><div id="item-detail"></div>
   </dialog>
 
   <dialog id="admin-dialog" class="admin-dialog">
     <div class="admin-shell">
-      <div class="admin-header">
-        <h2>EDIT</h2>
-        <button class="dialog-close" data-close-admin>×</button>
-      </div>
-
+      <div class="admin-header"><h2>CRECHE CMS</h2><button class="dialog-close" data-close-admin>×</button></div>
       <div id="admin-login" class="admin-login">
-        <label>
-          Password
-          <input id="admin-password" type="password" autocomplete="current-password">
-        </label>
-        <button id="admin-login-button" class="primary-button">Enter</button>
+        <label>Email<input id="admin-email" type="email" autocomplete="username"></label>
+        <label>Password<input id="admin-password" type="password" autocomplete="current-password"></label>
+        <button id="admin-login-button" class="primary-button">Sign in</button>
         <p id="login-error" class="error"></p>
       </div>
-
       <div id="admin-panel" class="admin-panel hidden">
+        <div class="admin-toolbar"><span id="admin-user"></span><button id="admin-logout" class="link-button">Sign out</button></div>
         <div class="admin-grid">
           <div>
-            <div class="admin-subhead">
-              <h3 id="form-heading">Add content</h3>
-              <button id="reset-form" class="link-button">Clear</button>
-            </div>
-
+            <div class="admin-subhead"><h3 id="form-heading">Add content</h3><button id="reset-form" class="link-button">Clear</button></div>
             <form id="content-form" class="content-form">
               <input type="hidden" id="item-id">
+              <label>Type<select id="item-kind"><option value="output">Output</option><option value="resource">Archive</option></select></label>
+              <label>Original language<select id="item-original-language"><option value="zh">中文</option><option value="en">English</option><option value="it">Italiano</option></select></label>
+              <label>Date<input id="item-date" placeholder="2026-07-25"></label>
+              <label>Source URL<input id="item-url" type="url" placeholder="https://"></label>
+              <label class="wide">Upload file<input id="item-file" type="file"></label>
+              <div id="existing-file" class="wide existing-file hidden"></div>
 
-              <label>
-                Type
-                <select id="item-kind">
-                  <option value="output">Output</option>
-                  <option value="resource">Archive</option>
-                </select>
-              </label>
-
-              <label>
-                Title
-                <input id="item-title" required>
-              </label>
-
-              <label>
-                Category
-                <input id="item-category" placeholder="Course Assignment, Reading Note, Database...">
-              </label>
-
-              <label>
-                Field
-                <input id="item-field" placeholder="Global History, Art History...">
-              </label>
-
-              <label>
-                Language
-                <select id="item-language">
-                  <option>Italian</option>
-                  <option>English</option>
-                  <option>French</option>
-                  <option>Chinese</option>
-                </select>
-              </label>
-
-              <label>
-                Date
-                <input id="item-date" placeholder="Jul 2026">
-              </label>
-
-              <label class="wide">
-                Summary
-                <textarea id="item-summary" rows="4" required></textarea>
-              </label>
-
-              <label class="wide">
-                Body / Notes
-                <textarea id="item-body" rows="7"></textarea>
-              </label>
-
-              <label class="wide">
-                Tags
-                <input id="item-tags" placeholder="Separate tags with commas">
-              </label>
-
-              <label class="wide">
-                Link
-                <input id="item-url" type="url" placeholder="https://">
-              </label>
-
-              <label class="wide">
-                File name
-                <input id="item-file" placeholder="Prototype only">
-              </label>
-
-              <div class="wide form-actions">
-                <button class="primary-button" type="submit">Save</button>
-                <button id="delete-item" class="danger-button hidden" type="button">Delete</button>
+              <div class="wide language-tabs">
+                <button type="button" class="active" data-edit-lang="zh">中文</button>
+                <button type="button" data-edit-lang="en">English</button>
+                <button type="button" data-edit-lang="it">Italiano</button>
               </div>
+              <div class="wide lang-panel" data-lang-panel="zh">
+                <label>中文标题<input id="title-zh"></label><label>中文分类<input id="category-zh"></label><label>中文领域<input id="field-zh"></label><label>中文摘要<textarea id="summary-zh" rows="4"></textarea></label><label>中文正文 / 笔记<textarea id="body-zh" rows="7"></textarea></label><label>中文标签<input id="tags-zh" placeholder="用逗号分隔"></label>
+              </div>
+              <div class="wide lang-panel hidden" data-lang-panel="en">
+                <label>English title<input id="title-en"></label><label>Category<input id="category-en"></label><label>Field<input id="field-en"></label><label>Summary<textarea id="summary-en" rows="4"></textarea></label><label>Body / notes<textarea id="body-en" rows="7"></textarea></label><label>Tags<input id="tags-en" placeholder="Separate with commas"></label>
+              </div>
+              <div class="wide lang-panel hidden" data-lang-panel="it">
+                <label>Titolo italiano<input id="title-it"></label><label>Categoria<input id="category-it"></label><label>Ambito<input id="field-it"></label><label>Riassunto<textarea id="summary-it" rows="4"></textarea></label><label>Testo / appunti<textarea id="body-it" rows="7"></textarea></label><label>Tag<input id="tags-it" placeholder="Separare con virgole"></label>
+              </div>
+              <div class="wide form-actions"><button class="primary-button" type="submit">Save</button><button id="delete-item" class="danger-button hidden" type="button">Delete</button></div>
+              <p id="save-status" class="wide status"></p>
             </form>
           </div>
-
-          <div>
-            <div class="admin-subhead">
-              <h3>Content</h3>
-              <span id="content-count"></span>
-            </div>
-            <div id="admin-list" class="admin-list"></div>
-          </div>
+          <div><div class="admin-subhead"><h3>Content</h3><span id="content-count"></span></div><div id="admin-list" class="admin-list"></div></div>
         </div>
       </div>
     </div>
   </dialog>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>
