@@ -3,15 +3,18 @@ create extension if not exists pgcrypto;
 
 create table if not exists public.content_items (
   id uuid primary key default gen_random_uuid(),
-  kind text not null check (kind in ('output','resource')),
+  kind text not null check (kind in ('output','resource','bibliography')),
   original_language text not null default 'zh' check (original_language in ('zh','en','it')),
   date text, source_url text, file_url text, file_name text, file_path text,
   title_zh text, title_en text, title_it text,
   category_zh text, category_en text, category_it text,
   field_zh text, field_en text, field_it text,
+  course_zh text, course_en text, course_it text,
+  fields_zh text[] not null default '{}', fields_en text[] not null default '{}', fields_it text[] not null default '{}',
   summary_zh text, summary_en text, summary_it text,
   body_zh text, body_en text, body_it text,
   tags_zh text[] not null default '{}', tags_en text[] not null default '{}', tags_it text[] not null default '{}',
+  keywords_zh text[] not null default '{}', keywords_en text[] not null default '{}', keywords_it text[] not null default '{}',
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 

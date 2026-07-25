@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CRECHE</title>
   <meta name="description" content="Personal research archive">
-  <link rel="stylesheet" href="assets/styles.css?v=20260725-2">
+  <link rel="stylesheet" href="assets/styles.css?v=20260725-4">
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="#top">CRECHE</a>
     <nav class="main-nav" aria-label="Primary navigation">
-      <a href="#outputs" data-i18n="outputs">成果</a>
-      <a href="#archive" data-i18n="archive">资料库</a>
+      <a href="#all-content" data-show-all="output" data-i18n="outputs">成果档案</a>
+      <a href="#all-content" data-show-all="bibliography" data-i18n="bibliography">参考文献</a>
+      <a href="#all-content" data-show-all="resource" data-i18n="archive">资料库</a>
       <div class="language-switcher" aria-label="Language">
         <button type="button" data-lang="zh">中</button><span>/</span>
         <button type="button" data-lang="en">EN</button><span>/</span>
@@ -77,7 +78,7 @@
             <div class="admin-subhead"><h3 id="form-heading">Add content</h3><button id="reset-form" class="link-button">Clear</button></div>
             <form id="content-form" class="content-form">
               <input type="hidden" id="item-id">
-              <label>Type<select id="item-kind"><option value="output">Output</option><option value="resource">Archive</option></select></label>
+              <label>Type<select id="item-kind"><option value="output">Output / Elaborato</option><option value="bibliography">Bibliography</option><option value="resource">Archive / Resource</option></select></label>
               <label>Original language<select id="item-original-language"><option value="zh">中文</option><option value="en">English</option><option value="it">Italiano</option></select></label>
               <label>Date<input id="item-date" placeholder="2026-07-25"></label>
               <label>Source URL<input id="item-url" type="url" placeholder="https://"></label>
@@ -90,13 +91,13 @@
                 <button type="button" data-edit-lang="it">Italiano</button>
               </div>
               <div class="wide lang-panel" data-lang-panel="zh">
-                <label>中文标题<input id="title-zh"></label><label>中文分类<input id="category-zh"></label><label>中文领域<input id="field-zh"></label><label>中文摘要<textarea id="summary-zh" rows="4"></textarea></label><label>中文正文 / 笔记<textarea id="body-zh" rows="7"></textarea></label><label>中文标签<input id="tags-zh" placeholder="用逗号分隔"></label>
+                <label>中文标题<input id="title-zh"></label><label>分类（单选）<input id="category-zh" placeholder="例如：论文分析"></label><label>领域（可多选）<input id="fields-zh" placeholder="政治理论，女性主义理论，性别研究"></label><label>课程（可选）<input id="course-zh" placeholder="例如：政治理论"></label><label>中文摘要<textarea id="summary-zh" rows="4"></textarea></label><label>中文正文 / 笔记<textarea id="body-zh" rows="7"></textarea></label><label>关键词（可多选）<input id="keywords-zh" placeholder="Nancy Fraser，照护，社会再生产"></label>
               </div>
               <div class="wide lang-panel hidden" data-lang-panel="en">
-                <label>English title<input id="title-en"></label><label>Category<input id="category-en"></label><label>Field<input id="field-en"></label><label>Summary<textarea id="summary-en" rows="4"></textarea></label><label>Body / notes<textarea id="body-en" rows="7"></textarea></label><label>Tags<input id="tags-en" placeholder="Separate with commas"></label>
+                <label>English title<input id="title-en"></label><label>Category (single)<input id="category-en" placeholder="e.g. Paper Analysis"></label><label>Fields (multiple)<input id="fields-en" placeholder="Political Theory, Feminist Theory, Gender Studies"></label><label>Course (optional)<input id="course-en" placeholder="e.g. Political Theory"></label><label>Summary<textarea id="summary-en" rows="4"></textarea></label><label>Body / notes<textarea id="body-en" rows="7"></textarea></label><label>Keywords (multiple)<input id="keywords-en" placeholder="Nancy Fraser, care, social reproduction"></label>
               </div>
               <div class="wide lang-panel hidden" data-lang-panel="it">
-                <label>Titolo italiano<input id="title-it"></label><label>Categoria<input id="category-it"></label><label>Ambito<input id="field-it"></label><label>Riassunto<textarea id="summary-it" rows="4"></textarea></label><label>Testo / appunti<textarea id="body-it" rows="7"></textarea></label><label>Tag<input id="tags-it" placeholder="Separare con virgole"></label>
+                <label>Titolo italiano<input id="title-it"></label><label>Categoria (singola)<input id="category-it" placeholder="es. Analisi di un articolo"></label><label>Ambiti (multipli)<input id="fields-it" placeholder="Teoria politica, Teoria femminista, Studi di genere"></label><label>Corso (facoltativo)<input id="course-it" placeholder="es. Teoria politica"></label><label>Riassunto<textarea id="summary-it" rows="4"></textarea></label><label>Testo / appunti<textarea id="body-it" rows="7"></textarea></label><label>Parole chiave (multiple)<input id="keywords-it" placeholder="Nancy Fraser, cura, riproduzione sociale"></label>
               </div>
               <div class="wide form-actions"><button class="primary-button" type="submit">Save</button><button id="delete-item" class="danger-button hidden" type="button">Delete</button></div>
               <p id="save-status" class="wide status"></p>
@@ -109,7 +110,7 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/config.js?v=20260725-3"></script>
-  <script src="assets/app.js?v=20260725-3"></script>
+  <script src="assets/config.js?v=20260725-4"></script>
+  <script src="assets/app.js?v=20260725-4"></script>
 </body>
 </html>
