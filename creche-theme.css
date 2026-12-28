@@ -1,0 +1,11 @@
+@import url("https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Noto+Serif+SC:wght@400;600&display=swap");
+html{background:#2B2017 !important}
+body{background:transparent !important;color:#E4DCC6 !important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("creche-bg.svg") center bottom/cover no-repeat}
+body,body *{font-family:Cambria,Caladea,"Noto Serif SC",serif !important}
+body *:not(input):not(textarea):not(select):not(option):not(svg):not(path){background-color:transparent !important;color:inherit !important;border-color:rgba(214,175,110,.4) !important;box-shadow:none !important}
+body dialog,body [class*="modal"],body [class*="drawer"],body [class*="panel"],body [class*="overlay"],body [class*="cms"],body [id*="cms"]{background-color:rgba(46,30,19,.95) !important}
+body header,body article,body [class*="card"]{background-color:rgba(46,30,19,.55) !important}
+body input,body textarea,body select{background-color:#EDE3CB !important;color:#2B2017 !important}
+body button{border:1px solid rgba(214,175,110,.7) !important}
+img[src*="cats-line-art"]{filter:invert(.85) sepia(.4);opacity:.45}
