@@ -9,3 +9,23 @@ body header,body article,body [class*="card"]{background-color:rgba(46,30,19,.55
 body input,body textarea,body select{background-color:#EDE3CB !important;color:#2B2017 !important}
 body button{border:1px solid rgba(214,175,110,.7) !important}
 img[src*="cats-line-art"]{filter:invert(.85) sepia(.4);opacity:.45}
+/* v2 */
+body .cat-illustration{display:none !important}
+body .hero{padding-top:90px}
+body .column-section{background-color:rgba(28,16,8,.68) !important;border-radius:14px;padding:18px 22px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+body .home-columns, body .site-header, body footer, body .all-content, body .search-results-section{text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8)}
+body .column-section *, body .site-header *{color:#F7EBCF !important}
+body header,body main,body footer{position:relative;z-index:1}
+body dialog.item-dialog{position:fixed;inset:0;width:100vw !important;height:100vh !important;height:100dvh !important;max-width:none !important;max-height:none !important;margin:0 !important;border:0 !important;border-radius:0 !important;padding:0 !important;overflow:auto;background:#24180F !important}
+body .item-dialog #item-detail{max-width:760px;margin:0 auto;padding:80px 24px;font-size:18px;line-height:2;color:#F3E8CF !important}
+body .item-dialog .dialog-close{position:fixed;top:18px;left:18px;width:auto;padding:8px 18px;font-size:16px;z-index:2}
+#cat-tree{position:fixed;right:1.5vw;top:100px;width:190px;height:470px;z-index:0;pointer-events:none}
+#cat-tree>svg{width:100%;height:100%;opacity:.55}
+#cat-tree .cat{position:absolute;mix-blend-mode:screen;filter:invert(1) sepia(.4);opacity:.85}
+#cat-tree .climber{width:120px;left:0;top:360px;animation:climb 22s ease-in-out infinite}
+#cat-tree .napper{width:92px;left:50px;top:14px;transform-origin:50% 100%;animation:nap 5s ease-in-out infinite}
+@keyframes climb{0%,14%{transform:translate(0,0) scale(1)}19%{transform:translate(20px,-80px) scale(.92,1.12)}23%,38%{transform:translate(62px,-128px)}43%{transform:translate(30px,-200px) scale(.92,1.12)}47%,62%{transform:translate(0,-238px)}68%,80%{transform:translate(62px,-128px) scale(1.12,.86)}86%{transform:translate(62px,-128px)}94%,100%{transform:translate(0,0)}}
+@keyframes nap{50%{transform:scale(1.05,.95)}}
+@media (max-width:1300px){#cat-tree{transform:scale(.6);transform-origin:top right;opacity:.6}}
+@media (max-width:760px){#cat-tree{display:none}}
+@media (prefers-reduced-motion:reduce){#cat-tree .cat{animation:none}}
